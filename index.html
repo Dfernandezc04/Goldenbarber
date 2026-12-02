@@ -259,22 +259,22 @@
   <!-- ========================================================= -->
   <!-- 3. CATÁLOGO DE ESTILOS Y PRECIOS (FONDO DE TU FOTO)       -->
   <!-- ========================================================= -->
-  <section id="catalogo" data-photo-key="catalogo" class="relative py-16 md:py-24 bg-white overflow-hidden">
+  <section id="catalogo" data-photo-key="catalogo" class="relative py-14 md:py-20 bg-white overflow-hidden">
     <div class="absolute inset-0 pointer-events-none overflow-hidden z-0 flex items-center justify-center">
-      <img data-section-bg="catalogo" src="Photoroom_20261201_193814.PNG" alt="" aria-hidden="true" class="w-auto h-[85%] max-h-[820px] max-w-none object-contain object-center opacity-80" style="-webkit-mask-image: radial-gradient(ellipse 65% 85% at 50% 50%, black 55%, transparent 100%); mask-image: radial-gradient(ellipse 65% 85% at 50% 50%, black 55%, transparent 100%);" />
-      <div class="absolute inset-0 bg-gradient-to-b from-white/30 via-white/35 to-white/65"></div>
+      <img data-section-bg="catalogo" src="Photoroom_20261201_193814.PNG" alt="" aria-hidden="true" class="w-auto h-[88%] max-h-[840px] max-w-none object-contain object-center opacity-85" style="-webkit-mask-image: radial-gradient(ellipse 68% 85% at 50% 50%, black 55%, transparent 100%); mask-image: radial-gradient(ellipse 68% 85% at 50% 50%, black 55%, transparent 100%);" />
+      <div class="absolute inset-0 bg-gradient-to-b from-white/25 via-white/30 to-white/60"></div>
     </div>
     <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-2xl mx-auto mb-14 bg-white/95 backdrop-blur-xs rounded-3xl p-6 border border-gold/30 shadow-sm">
-        <span class="text-xs font-bold uppercase tracking-[0.25em] text-gold-dark">Nuestros Servicios</span>
-        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal mt-2 mb-4">Catálogo de Estilos y Precios</h2>
-        <p class="text-gray-700 text-sm sm:text-base">
+      <div class="text-center max-w-xl mx-auto mb-10 bg-white/90 backdrop-blur-xs rounded-2xl p-5 border border-gold/30 shadow-sm">
+        <span class="text-[11px] font-bold uppercase tracking-[0.25em] text-gold-dark">Nuestros Servicios</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal mt-1.5 mb-2">Catálogo de Estilos y Precios</h2>
+        <p class="text-gray-700 text-xs sm:text-sm">
           Selecciona el estilo que prefieres para comenzar tu reserva. Todos los cupos se aseguran abonando el <strong>50%</strong> vía Yappy.
         </p>
       </div>
 
-      <!-- Services Grid (Rendered by JS) -->
-      <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+      <!-- Services Grid (Compact 4-column layout on desktop) -->
+      <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
         <!-- Cards injected dynamically -->
       </div>
     </div>
@@ -1209,49 +1209,49 @@
       await loadBookingsFromSource(true);
     });
 
-    // Renderizar tarjetas visuales del catálogo limpias (las fotos ahora van de fondo en cada sección)
+    // Renderizar tarjetas compactas y estilizadas del catálogo
     function renderServicesCatalog() {
       servicesGrid.innerHTML = SERVICES.map(service => {
         const iconPrefix = service.icon.startsWith('fa-brands') ? '' : 'fa-solid ';
-        const actionText = service.quoteViaWhatsApp ? 'Cotizar Diseño en WhatsApp →' : 'Seleccionar Corte →';
+        const actionText = service.quoteViaWhatsApp ? 'Cotizar en WhatsApp →' : 'Seleccionar →';
         const onClickAction = service.quoteViaWhatsApp
           ? `quoteDesignOnWhatsApp()`
           : `chooseService('${service.id}')`;
 
         return `
           <div onclick="${onClickAction}"
-               class="group cursor-pointer bg-white hover:bg-offwhite rounded-3xl border border-gold/40 hover:border-gold p-6 sm:p-7 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
+               class="group cursor-pointer bg-white/92 backdrop-blur-xs hover:bg-white rounded-2xl border border-gold/40 hover:border-gold p-4 sm:p-5 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
             <div>
-              <div class="flex items-center justify-between mb-5">
-                <div class="w-12 h-12 rounded-2xl bg-offwhite border border-gold/40 text-gold-dark flex items-center justify-center text-lg shadow-xs group-hover:bg-gold group-hover:text-white transition">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="w-9 h-9 rounded-xl bg-offwhite border border-gold/40 text-gold-dark flex items-center justify-center text-sm shadow-2xs group-hover:bg-gold group-hover:text-white transition shrink-0">
                   <i class="${iconPrefix}${service.icon}"></i>
                 </div>
-                <span class="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-gold/15 border border-gold/30 text-gold-dark">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-gold/15 border border-gold/30 text-gold-dark">
                   ${service.tag}
                 </span>
               </div>
 
-              <h3 class="font-serif text-xl font-bold text-charcoal group-hover:text-gold-dark transition mb-2">
+              <h3 class="font-serif text-base sm:text-lg font-bold text-charcoal group-hover:text-gold-dark transition leading-snug mb-1.5">
                 ${service.name}
               </h3>
-              <p class="text-xs sm:text-sm text-gray-600 leading-relaxed mb-5">
+              <p class="text-xs text-gray-600 leading-relaxed mb-3.5 line-clamp-2">
                 ${service.description}
               </p>
             </div>
 
-            <div class="pt-4 border-t border-gray-100">
-              <div class="flex items-baseline justify-between mb-3">
+            <div class="pt-3 border-t border-gray-100">
+              <div class="flex items-baseline justify-between mb-2.5">
                 <div>
-                  <span class="text-xs text-gray-500 font-medium block">Precio</span>
-                  <span class="font-serif text-2xl font-bold text-charcoal">${service.priceLabel}</span>
+                  <span class="text-[10px] text-gray-500 font-medium block">Precio</span>
+                  <span class="font-serif text-lg sm:text-xl font-bold text-charcoal">${service.priceLabel}</span>
                 </div>
                 <div class="text-right">
-                  <span class="text-[11px] font-bold text-gold-dark block">Separa con 50%</span>
-                  <span class="text-sm font-bold text-gold-dark">${service.depositLabel}</span>
+                  <span class="text-[10px] font-bold text-gold-dark block">Abono 50%</span>
+                  <span class="text-xs font-bold text-gold-dark">${service.depositLabel}</span>
                 </div>
               </div>
 
-              <div class="w-full py-2.5 px-4 rounded-xl bg-offwhite group-hover:bg-gold text-charcoal group-hover:text-white border border-gold/40 text-xs font-bold uppercase tracking-wider text-center transition">
+              <div class="w-full py-2 px-3 rounded-lg bg-offwhite group-hover:bg-gold text-charcoal group-hover:text-white border border-gold/40 text-[11px] font-bold uppercase tracking-wider text-center transition">
                 ${actionText}
               </div>
             </div>

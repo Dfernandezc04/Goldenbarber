@@ -154,10 +154,10 @@
   <!-- 2. HERO SECTION (PORTADA CON FONDO DE TU FOTO)            -->
   <!-- ========================================================= -->
   <section id="hero-section" data-photo-key="hero" class="relative bg-offwhite overflow-hidden border-b border-gold/20">
-    <!-- Imagen de fondo real de la sección con respaldo automático -->
-    <div class="absolute inset-0 pointer-events-none overflow-hidden z-0">
-      <img data-section-bg="hero" src="Photoroom_20261201_193758.PNG" alt="" aria-hidden="true" class="w-full h-full object-cover object-top opacity-80" />
-      <div class="absolute inset-0 bg-gradient-to-b from-white/25 via-white/35 to-white/65"></div>
+    <!-- Imagen de fondo real proporcionada sin zoom excesivo -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden z-0 flex items-end justify-center">
+      <img data-section-bg="hero" src="Photoroom_20261201_193758.PNG" alt="" aria-hidden="true" class="w-auto h-full max-h-[540px] max-w-full object-contain object-bottom opacity-80" />
+      <div class="absolute inset-0 bg-gradient-to-b from-white/30 via-white/35 to-white/65"></div>
     </div>
     <!-- Decorative subtle gold accents -->
     <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-gold/10 blur-3xl pointer-events-none"></div>
@@ -260,9 +260,9 @@
   <!-- 3. CATÁLOGO DE ESTILOS Y PRECIOS (FONDO DE TU FOTO)       -->
   <!-- ========================================================= -->
   <section id="catalogo" data-photo-key="catalogo" class="relative py-16 md:py-24 bg-white overflow-hidden">
-    <div class="absolute inset-0 pointer-events-none overflow-hidden z-0">
-      <img data-section-bg="catalogo" src="Photoroom_20261201_193814.PNG" alt="" aria-hidden="true" class="w-full h-full object-cover object-top opacity-85" />
-      <div class="absolute inset-0 bg-gradient-to-b from-white/20 via-white/30 to-white/60"></div>
+    <div class="absolute inset-0 pointer-events-none overflow-hidden z-0 flex items-center justify-center">
+      <img data-section-bg="catalogo" src="Photoroom_20261201_193814.PNG" alt="" aria-hidden="true" class="w-auto h-full max-h-[580px] max-w-full object-contain object-center opacity-80" />
+      <div class="absolute inset-0 bg-gradient-to-b from-white/25 via-white/30 to-white/60"></div>
     </div>
     <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center max-w-2xl mx-auto mb-14 bg-white/95 backdrop-blur-xs rounded-3xl p-6 border border-gold/30 shadow-sm">
@@ -284,9 +284,9 @@
   <!-- 4. TARIFAS ESPECIALES DE DICIEMBRE (FONDO DE TU FOTO)     -->
   <!-- ========================================================= -->
   <section id="festivos" data-photo-key="festivos" class="relative py-14 bg-offwhite border-y border-gold/25 overflow-hidden">
-    <div class="absolute inset-0 pointer-events-none overflow-hidden z-0">
-      <img data-section-bg="festivos" src="Photoroom_20261201_194456.PNG" alt="" aria-hidden="true" class="w-full h-full object-cover object-top opacity-85" />
-      <div class="absolute inset-0 bg-gradient-to-b from-offwhite/25 via-offwhite/40 to-offwhite/65"></div>
+    <div class="absolute inset-0 pointer-events-none overflow-hidden z-0 flex items-end justify-center">
+      <img data-section-bg="festivos" src="Photoroom_20261201_194456.PNG" alt="" aria-hidden="true" class="w-auto h-full max-h-[520px] max-w-full object-contain object-bottom opacity-80" />
+      <div class="absolute inset-0 bg-gradient-to-b from-offwhite/30 via-offwhite/40 to-offwhite/65"></div>
     </div>
     <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="bg-white/95 backdrop-blur-xs rounded-3xl border-2 border-gold/40 p-6 sm:p-10 shadow-lg relative overflow-hidden">
@@ -375,9 +375,9 @@
   <!-- 5. SISTEMA DE RESERVA (FONDO DE TU FOTO)                  -->
   <!-- ========================================================= -->
   <section id="reservar" data-photo-key="reservar" class="relative py-16 md:py-24 bg-white overflow-hidden">
-    <div class="absolute inset-0 pointer-events-none overflow-hidden z-0">
-      <img data-section-bg="reservar" src="Photoroom_20261201_194125.PNG" alt="" aria-hidden="true" class="w-full h-full object-cover object-top opacity-85" />
-      <div class="absolute inset-0 bg-gradient-to-b from-white/25 via-white/35 to-white/65"></div>
+    <div class="absolute inset-0 pointer-events-none overflow-hidden z-0 flex items-center justify-center">
+      <img data-section-bg="reservar" src="Photoroom_20261201_194125.PNG" alt="" aria-hidden="true" class="w-auto h-full max-h-[560px] max-w-full object-contain object-center opacity-80" />
+      <div class="absolute inset-0 bg-gradient-to-b from-white/30 via-white/35 to-white/65"></div>
     </div>
     <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center max-w-2xl mx-auto mb-12 bg-white/95 backdrop-blur-xs rounded-3xl p-6 border border-gold/30 shadow-sm">
@@ -565,12 +565,12 @@
   <!-- 7. FOOTER & POLÍTICAS (FONDO DE TU FOTO)                  -->
   <!-- ========================================================= -->
   <footer id="contacto" data-photo-key="contacto" class="relative bg-offwhite border-t border-gold/30 pt-14 pb-10 overflow-hidden">
-    <div class="absolute inset-0 pointer-events-none overflow-hidden z-0">
-      <img data-section-bg="contacto" src="Photoroom_20261201_193743.PNG" alt="" aria-hidden="true" class="w-full h-full object-cover object-top opacity-85" />
-      <div class="absolute inset-0 bg-gradient-to-b from-offwhite/25 via-offwhite/45 to-offwhite/70"></div>
+    <div class="absolute inset-0 pointer-events-none overflow-hidden z-0 flex items-end justify-center">
+      <img data-section-bg="contacto" src="Photoroom_20261201_193743.PNG" alt="" aria-hidden="true" class="w-auto h-full max-h-[460px] max-w-full object-contain object-bottom opacity-80" />
+      <div class="absolute inset-0 bg-gradient-to-b from-offwhite/30 via-offwhite/45 to-offwhite/70"></div>
     </div>
     <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-white/92 backdrop-blur-xs rounded-3xl p-6 sm:p-10 border border-gold/30 shadow-sm">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-gray-200">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-8 border-b border-gray-200">
         <!-- Brand -->
         <div>
           <div class="flex items-center gap-3 mb-4">
@@ -589,7 +589,35 @@
         <!-- Hours & Policy -->
         <div>
           <h4 class="font-serif text-lg font-bold text-charcoal mb-3">Horarios y Política</h4>
-          <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
+          <ul class="space-y-2 text-sm text-gray-600">
+            <li><strong class="text-charcoal">Lunes a Sábado:</strong> 9:00 AM – 8:00 PM</li>
+            <li><strong class="text-charcoal">Previos Diciembre (20–23 y 28–30):</strong> Turnos cada 45 min ($15)</li>
+            <li><strong class="text-charcoal">Navidad y Año Nuevo (24 y 31 Dic):</strong> Turnos de 1 hora ($17)</li>
+            <li class="text-xs text-gray-500 pt-1">* Para reservar se requiere abono del 50% vía Yappy.</li>
+          </ul>
+        </div>
+
+        <!-- Direct Contact -->
+        <div>
+          <h4 class="font-serif text-lg font-bold text-charcoal mb-3">Contacto y Pagos</h4>
+          <div class="space-y-2.5 text-sm text-gray-600">
+            <p class="flex items-center gap-2">
+              <i class="fa-solid fa-mobile-screen-button text-gold-dark w-4"></i>
+              <span>Yappy / WhatsApp: <strong class="text-charcoal">6440-9966</strong></span>
+            </p>
+            <p class="flex items-center gap-2">
+              <i class="fa-solid fa-location-dot text-gold-dark w-4"></i>
+              <span>Panamá • Atención en local y a domicilio</span>
+            </p>
+            <a href="https://wa.me/50764409966" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 mt-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider transition">
+              <i class="fa-brands fa-whatsapp text-sm"></i>
+              <span>Escribir al WhatsApp</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
         <p>© 2026 GoldenBarber. Todos los derechos reservados.</p>
         <div class="flex items-center gap-5">
           <button type="button" onclick="toggleBarberPanel()" class="text-gray-500 hover:text-gold-dark transition flex items-center gap-1.5 cursor-pointer">

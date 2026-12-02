@@ -254,6 +254,52 @@
   </section>
 
   <!-- ========================================================= -->
+  <!-- CATÁLOGO DE ESTILOS Y PRECIOS ACTUALIZADOS                -->
+  <!-- ========================================================= -->
+  <section id="catalogo" data-photo-key="catalogo" class="relative py-14 md:py-20 bg-white border-b border-gold/30 overflow-hidden">
+    <div class="absolute inset-0 pointer-events-none overflow-hidden z-0 flex items-center justify-center">
+      <img data-section-bg="catalogo" src="Photoroom_20261201_193814.PNG" alt="" aria-hidden="true" class="w-auto h-[88%] max-h-[820px] max-w-none object-contain object-center opacity-75" style="-webkit-mask-image: radial-gradient(ellipse 65% 85% at 50% 50%, black 55%, transparent 100%); mask-image: radial-gradient(ellipse 65% 85% at 50% 50%, black 55%, transparent 100%);" />
+      <div class="absolute inset-0 bg-gradient-to-b from-white/50 via-white/65 to-white/85"></div>
+    </div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="inline-block bg-gold/15 text-gold-dark text-[11px] font-bold uppercase tracking-[0.2em] px-3.5 py-1 rounded-full mb-2">
+          Estilos y Tarifas
+        </span>
+        <h2 class="font-serif text-2xl sm:text-4xl font-bold text-charcoal mb-2">Catálogo de Cortes y Servicios</h2>
+        <p class="text-xs sm:text-sm text-gray-600">
+          Cada corte a partir de degradado incluye cejas. Separa tu cupo con el <strong>50% vía Yappy</strong>.
+        </p>
+      </div>
+
+      <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+
+      <!-- Recuadro decorativo dorado y blanco debajo de la lista de cortes -->
+      <div class="mt-10 bg-white/95 backdrop-blur-xs rounded-3xl border border-gold/50 p-6 sm:p-7 shadow-md flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex items-center gap-4 text-center md:text-left flex-col md:flex-row">
+          <div class="w-14 h-14 rounded-full bg-offwhite border-2 border-gold p-1.5 flex items-center justify-center shrink-0">
+            <img src="LOGO%20GOLDENBARBER%20.PNG" alt="Logo GoldenBarber" class="w-full h-full object-contain" onerror="if(!this.dataset.triedFallback){this.dataset.triedFallback='1';this.src='logo.png';}else{this.style.display='none';}" />
+          </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-dark block">Atención de Autor • GoldenBarber</span>
+            <h3 class="font-serif text-lg sm:text-xl font-bold text-charcoal">¿Listo para tu próximo corte o diseño personalizado?</h3>
+            <p class="text-xs text-gray-600 mt-0.5">Elige tu estilo arriba, reserva tu horario y envía tu comprobante de Yappy al 6440-9966.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3 shrink-0">
+          <button type="button" onclick="quoteDesignOnWhatsApp()" class="px-4 py-2.5 rounded-xl bg-offwhite hover:bg-gold/15 text-charcoal border border-gold/50 text-xs font-bold uppercase tracking-wider transition cursor-pointer">
+            <i class="fa-brands fa-whatsapp text-emerald-600 mr-1"></i> Enviar Diseño
+          </button>
+          <a href="#reservar" class="px-5 py-2.5 rounded-xl bg-gold hover:bg-gold-dark text-white text-xs font-bold uppercase tracking-wider shadow-sm transition">
+            Ir a Reservar →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
   <!-- TARIFAS ESPECIALES DÍAS FESTIVOS DE DICIEMBRE            -->
   <!-- ========================================================= -->
   <section id="festivos" data-photo-key="festivos" class="relative py-14 md:py-20 bg-offwhite border-y border-gold/30 overflow-hidden">
@@ -1522,170 +1568,6 @@
         }
       });
     }
-
-      const bookedTimesForDate = savedBookings
-        .filter(b => b.date === currentDate && b.status !== 'cancelada')
-        .map(b => b.time);
-
-      timeSlotsGrid.innerHTML = activeSlots.map(slot => {
-        const isBooked = bookedTimesForDate.includes(slot);
-        const isSelected = selectedTimeSlot === slot;
-
-        if (isBooked) {
-          return `
-            <button type="button" disabled class="py-2 px-1 rounded-lg bg-gray-100 text-gray-400 text-[11px] font-medium line-through cursor-not-allowed border border-gray-200">
-              ${slot}
-            </button>
-          `;
-        }
-
-        return `
-          <button type="button" onclick="selectTimeSlot('${slot}')" class="py-2 px-1 rounded-lg text-[11px] font-semibold transition cursor-pointer border ${
-            isSelected
-              ? 'bg-gold text-white border-gold shadow-sm'
-              : 'bg-white text-charcoal border-gray-200 hover:border-gold'
-          }">
-            ${slot}
-          </button>
-        `;
-      }).join('');
-    }
-
-    function selectTimeSlot(slot) {
-      selectedTimeSlot = slot;
-      selectedTimeInput.value = slot;
-      renderTimeSlots();
-      updateSummary();
-    }
-
-    // Actualizar tarjeta resumen de precios y abono 50%
-    function updateSummary() {
-      const service = SERVICES.find(s => s.id === selectedServiceId) || SERVICES[0];
-      const dateVal = dateInput.value;
-      const holidayInfo = getHolidayPricing(dateVal);
-
-      // Si es día festivo de diciembre aplica la tarifa festiva ($15 o $17), salvo domicilios VIP
-      const isDomicilio = service.id === 'domicilio' || service.id === 'domicilio-gold';
-      const finalPrice = (holidayInfo && !isDomicilio) ? holidayInfo.price : service.price;
-      const depositAmount = finalPrice / 2;
-      const remainingAmount = finalPrice - depositAmount;
-
-      document.getElementById('summary-service').textContent = service.name;
-      document.getElementById('summary-datetime').textContent = dateVal
-        ? `${dateVal} ${selectedTimeSlot ? '• ' + selectedTimeSlot : '(Elige hora)'}`
-        : 'Selecciona fecha y hora';
-
-      document.getElementById('summary-total').textContent = (service.quoteViaWhatsApp && !holidayInfo)
-        ? '$12.00 - $15.00'
-        : `$${finalPrice.toFixed(2)}`;
-      document.getElementById('summary-deposit').textContent = `$${depositAmount.toFixed(2)}`;
-      document.getElementById('summary-remaining').textContent = `$${remainingAmount.toFixed(2)}`;
-      document.getElementById('yappy-inline-amount').textContent = `$${depositAmount.toFixed(2)}`;
-
-      const badge = document.getElementById('holiday-badge');
-      if (holidayInfo && !isDomicilio) {
-        badge.textContent = holidayInfo.label;
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
-    }
-
-    // Copiar número Yappy al portapapeles (con fallback seguro)
-    function copyYappyNumber() {
-      const number = '64409966';
-      const tempInput = document.createElement('input');
-      tempInput.value = number;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      document.execCommand('copy');
-      document.body.removeChild(tempInput);
-      showToast('Número Yappy 6440-9966 copiado al portapapeles', 'success');
-    }
-
-    // Manejar envío del formulario de reserva
-    document.getElementById('booking-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-
-      if (!selectedTimeSlot) {
-        showToast('Por favor selecciona una hora disponible para tu cita.', 'error');
-        return;
-      }
-
-      const submitBtn = document.getElementById('submit-booking-btn');
-      submitBtn.disabled = true;
-
-      try {
-        const service = SERVICES.find(s => s.id === selectedServiceId) || SERVICES[0];
-        const dateVal = dateInput.value;
-        const holidayInfo = getHolidayPricing(dateVal);
-        const isDomicilio = service.id === 'domicilio' || service.id === 'domicilio-gold';
-        const finalPrice = (holidayInfo && !isDomicilio) ? holidayInfo.price : service.price;
-        const depositAmount = (finalPrice / 2).toFixed(2);
-        const remainingAmount = (finalPrice - parseFloat(depositAmount)).toFixed(2);
-
-        const clientName = document.getElementById('client-name').value.trim();
-        const clientPhone = document.getElementById('client-phone').value.trim();
-        const yappyRef = document.getElementById('yappy-ref').value.trim() || 'Pendiente de captura';
-
-        const newBooking = {
-          id: Date.now(),
-          clientName,
-          clientPhone,
-          serviceName: service.name,
-          date: dateVal,
-          time: selectedTimeSlot,
-          total: finalPrice.toFixed(2),
-          deposit: depositAmount,
-          yappyRef,
-          isHoliday: Boolean(holidayInfo),
-          status: 'pendiente_abono'
-        };
-
-        const result = await saveBookingRecord(newBooking);
-
-        // Mostrar tarjeta de confirmación y preparar mensaje de WhatsApp
-        const confCard = document.getElementById('confirmation-card');
-        const confDetails = document.getElementById('confirmation-details');
-        const waBtn = document.getElementById('whatsapp-confirm-btn');
-
-        confDetails.innerHTML = `
-          <strong>Cliente:</strong> ${clientName}<br>
-          <strong>Servicio:</strong> ${service.name} ${holidayInfo ? '(Tarifa Festiva)' : ''}<br>
-          <strong>Fecha y Hora:</strong> ${dateVal} a las ${selectedTimeSlot}<br>
-          <strong>Total:</strong> $${finalPrice.toFixed(2)} | <strong>Abono Yappy (50%):</strong> $${depositAmount}<br>
-          <strong>Restante en local:</strong> $${remainingAmount}<br>
-          <strong>Guardado en:</strong> ${result.source === 'supabase' ? 'Supabase (Nube)' : 'Modo Local'}
-        `;
-
-        const waMessage = encodeURIComponent(
-          `¡Hola GoldenBarber! Acabo de reservar mi cita:\n` +
-          `• Nombre: ${clientName}\n` +
-          `• Servicio: ${service.name}\n` +
-          `• Fecha: ${dateVal} a las ${selectedTimeSlot}\n` +
-          `• Total: $${finalPrice.toFixed(2)}\n` +
-          `• Abono Yappy (50%): $${depositAmount}\n` +
-          `• Ref Yappy: ${yappyRef}\n\n` +
-          `Adjunto mi comprobante de Yappy al 6440-9966.`
-        );
-        waBtn.href = `https://wa.me/50764409966?text=${waMessage}`;
-
-        confCard.classList.remove('hidden');
-        confCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-
-        // Actualizar disponibilidad y panel del barbero
-        selectedTimeSlot = '';
-        selectedTimeInput.value = '';
-        renderTimeSlots();
-        renderBookingsPanel();
-        showToast('¡Cita registrada! Envía tu comprobante Yappy por WhatsApp.', 'success');
-      } catch (err) {
-        console.error('Error al registrar la cita:', err);
-        showToast('Ocurrió un error al registrar la cita.', 'error');
-      } finally {
-        submitBtn.disabled = false;
-      }
-    });
 
     // Panel del barbero (ver citas agendadas con PIN)
     function toggleBarberPanel() {

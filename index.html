@@ -924,6 +924,28 @@
 
       if (!supabaseClient || typeof supabaseClient.channel !== 'function') return;
 
+      // Verificar si WebSocket está disponible y permitido en este entorno/sandbox
+      const SocketClass = window.WebSocket || window.MozWebSocket;
+      if (typeof SocketClass !== 'function') {
+        console.info('WebSocket no disponible en este entorno; se usará sincronización bajo demanda.');
+        return;
+      }
+
+      try {
+        // Probar construcción de WebSocket o capturar SecurityError si el sandbox bloquea sockets
+        const testSocket = new SocketClass('wss://example.invalid', 'v1.json');
+        testSocket.onerror = () => {};
+        testSocket.onopen = () => {
+          try { testSocket.close(); } catch (_) {}
+        };
+        try { testSocket.close(); } catch (_) {}
+      } catch (wsErr) {
+        if (wsErr && wsErr.name === 'SecurityError') {
+          console.info('Conexiones WebSocket bloqueadas en este entorno; omitiendo canal Realtime.');
+          return;
+        }
+      }
+
       try {
         bookingsRealtimeChannel = supabaseClient
           .channel('public:citas-realtime')
@@ -934,9 +956,13 @@
               await loadBookingsFromSource(false);
             }
           )
-          .subscribe();
+          .subscribe((status, err) => {
+            if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || err) {
+              console.info('Canal Realtime no conectado; la agenda funciona por consulta directa.');
+            }
+          });
       } catch (err) {
-        console.warn('Suscripción en tiempo real no disponible:', err);
+        console.info('Suscripción en tiempo real omitida:', err && err.message ? err.message : err);
       }
     }
 

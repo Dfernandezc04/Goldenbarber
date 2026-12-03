@@ -849,16 +849,20 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
        LÓGICA INTERACTIVA (CATÁLOGO, HORARIOS Y RESERVAS)
        ========================================================= -->
   <script>
-    // Si deseas dejar tus credenciales fijas para todos tus clientes en Vercel, pégalas aquí:
-    const DEFAULT_SUPABASE_URL = '';
+    // URL oficial del proyecto Supabase configurada por defecto:
+    const DEFAULT_SUPABASE_URL = 'https://sbdbgtfrecpgkgkwqxym.supabase.co';
     const DEFAULT_SUPABASE_ANON_KEY = '';
 
     let supabaseClient = null;
     let cachedBookings = [];
 
+    function normalizeSupabaseUrl(rawUrl) {
+      return String(rawUrl || '').trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+    }
+
     function initSupabaseClient() {
-      const savedUrl = localStorage.getItem('goldenbarber_sb_url') || DEFAULT_SUPABASE_URL;
-      const savedKey = localStorage.getItem('goldenbarber_sb_key') || DEFAULT_SUPABASE_ANON_KEY;
+      const savedUrl = normalizeSupabaseUrl(localStorage.getItem('goldenbarber_sb_url') || DEFAULT_SUPABASE_URL);
+      const savedKey = (localStorage.getItem('goldenbarber_sb_key') || DEFAULT_SUPABASE_ANON_KEY).trim();
       const statusBtn = document.getElementById('supabase-status-btn');
 
       if (savedUrl && savedKey && window.supabase && typeof window.supabase.createClient === 'function') {

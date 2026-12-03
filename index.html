@@ -3,167 +3,153 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GoldenBarber | Agenda tu Cita en Línea</title>
-  <!-- Google Fonts: Playfair Display (elegancia editorial) + Plus Jakarta Sans (legibilidad moderna) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#D4AF37" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="GoldenBarber" />
+  <link rel="icon" type="image/png" href="LOGO%20GOLDENBARBER%20.PNG" />
+  <link rel="apple-touch-icon" href="LOGO%20GOLDENBARBER%20.PNG" />
+  <title>GoldenBarber | Barbería de Autor & Sistema de Citas</title>
+
+  <!-- Google Fonts: Playfair Display & Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,600&display=swap" rel="stylesheet" />
+
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          colors: {
-            gold: {
-              DEFAULT: '#C59B27',
-              light: '#E2C058',
-              dark: '#9A7616',
-              soft: '#FBF7EB',
-            },
-            obsidian: '#111111',
-            charcoal: '#4A4A4A',
-            ivory: '#FFFEFA',
-          },
           fontFamily: {
             serif: ['"Playfair Display"', 'Georgia', 'serif'],
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            sans: ['"Montserrat"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            gold: {
+              DEFAULT: '#C8A23B',
+              light: '#DFC26D',
+              dark: '#A47F20',
+              soft: '#FBF7EC',
+            },
+            ivory: '#FAF8F3',
+            obsidian: '#181818',
+            charcoal: '#4A4A4A',
           },
           boxShadow: {
-            'gold-sm': '0 4px 16px -2px rgba(197, 155, 39, 0.14)',
-            'gold-md': '0 10px 30px -4px rgba(197, 155, 39, 0.22)',
-            'card': '0 8px 24px -6px rgba(17, 17, 17, 0.06)',
+            'gold-sm': '0 4px 16px rgba(200, 162, 59, 0.14)',
+            'gold-lg': '0 18px 45px rgba(200, 162, 59, 0.16)',
           }
         }
       }
-    }
+    };
   </script>
+
   <style>
     body {
+      font-family: 'Montserrat', sans-serif;
       background-color: #FFFFFF;
-      color: #111111;
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      color: #181818;
     }
-    .gold-gradient-text {
-      background: linear-gradient(135deg, #9A7616 0%, #C59B27 48%, #E2C058 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    h1, h2, h3, .font-serif {
+      font-family: 'Playfair Display', Georgia, serif;
     }
     .gold-btn {
-      background: linear-gradient(135deg, #C59B27 0%, #B0881D 100%);
+      background: linear-gradient(135deg, #D5B24C 0%, #B89028 100%);
       transition: all 0.25s ease;
     }
     .gold-btn:hover {
-      background: linear-gradient(135deg, #D4AA32 0%, #9A7616 100%);
+      background: linear-gradient(135deg, #DFC26D 0%, #C8A23B 100%);
       transform: translateY(-1px);
-      box-shadow: 0 8px 20px -4px rgba(197, 155, 39, 0.4);
-    }
-    .service-card {
-      transition: all 0.25s ease;
-    }
-    .service-card:hover {
-      transform: translateY(-3px);
-      border-color: #C59B27;
-      box-shadow: 0 12px 28px -6px rgba(197, 155, 39, 0.2);
-    }
-    .slot-btn.selected {
-      background: #111111;
-      color: #E2C058;
-      border-color: #111111;
-      font-weight: 600;
-    }
-    .slot-btn.booked {
-      background: #FEF2F2;
-      color: #DC2626;
-      border-color: #FCA5A5;
-      cursor: not-allowed;
-      font-weight: 600;
-    }
-    .slot-btn.after-hours {
-      background: #FFFBEB;
-      border-color: #F59E0B;
-      color: #9A7616;
     }
   </style>
 </head>
-<body class="bg-white text-obsidian antialiased selection:bg-gold/20 selection:text-obsidian">
+<body class="bg-white text-obsidian antialiased selection:bg-gold/25 selection:text-obsidian">
 
   <!-- =========================================================
-       ENCABEZADO / NAVBAR
+       BARRA DE NAVEGACIÓN SUPERIOR
        ========================================================= -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gold/25">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-20">
-        <!-- Logo + Marca -->
-        <a href="#" class="flex items-center gap-3 group">
-          <div class="w-11 h-11 rounded-full border border-gold/50 bg-ivory p-1 flex items-center justify-center shrink-0">
-            <img src="LOGO%20GOLDENBARBER%20.PNG" alt="Logo GoldenBarber" class="w-full h-full object-contain" onerror="this.style.display='none';" />
-          </div>
-          <div class="flex flex-col">
-            <span class="font-serif text-xl font-bold tracking-wider text-obsidian leading-none">
-              GOLDEN<span class="text-gold">BARBER</span>
-            </span>
-            <span class="text-[11px] uppercase tracking-[0.2em] text-charcoal mt-1">Barbería de Autor</span>
-          </div>
-        </a>
-
-        <!-- Navegación Escritorio -->
-        <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-charcoal">
-          <a href="#catalogo" class="hover:text-gold transition-colors">Estilos y Precios</a>
-          <a href="#festivos" class="hover:text-gold transition-colors">Diciembre</a>
-          <a href="#reservar" class="hover:text-gold transition-colors">Reservar Cita</a>
-          <a href="#contacto" class="hover:text-gold transition-colors">Contacto</a>
-        </nav>
-
-        <!-- CTA Principal -->
-        <div class="flex items-center gap-3">
-          <a href="#reservar" class="gold-btn text-white text-xs sm:text-sm font-semibold px-4 sm:px-5 py-2.5 rounded-full shadow-gold-sm">
-            Agendar
-          </a>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white border border-gold p-1 shadow-xs flex items-center justify-center overflow-hidden">
+          <img
+            src="LOGO%20GOLDENBARBER%20.PNG"
+            alt="GoldenBarber Logo"
+            class="w-full h-full object-contain"
+            onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logo.png';}else{this.style.display='none';}"
+          />
         </div>
+        <div>
+          <span class="font-serif text-lg sm:text-xl font-bold tracking-wider text-obsidian block leading-none">
+            GOLDEN<span class="text-gold">BARBER</span>
+          </span>
+          <span class="text-[9px] uppercase tracking-[0.28em] text-gold-dark font-semibold">Barbería de Autor</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-xs font-semibold uppercase tracking-widest text-obsidian">
+        <a href="#catalogo" class="hover:text-gold-dark transition-colors">Estilos y Precios</a>
+        <a href="#festivos" class="hover:text-gold-dark transition-colors">Diciembre</a>
+        <a href="#reservar" class="hover:text-gold-dark transition-colors">Reservar Cita</a>
+        <a href="#contacto" class="hover:text-gold-dark transition-colors">Contacto</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <button
+          type="button"
+          onclick="openBarberAccess()"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-gold/40 bg-ivory hover:bg-gold-soft text-obsidian text-[11px] font-bold uppercase tracking-wider transition-colors"
+          title="Panel del Barbero"
+        >
+          <span>🔒</span>
+          <span>Barbero</span>
+        </button>
+        <a href="#reservar" class="gold-btn text-white text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded-xl shadow-gold-sm">
+          Agendar
+        </a>
       </div>
     </div>
   </header>
 
   <!-- =========================================================
-       HERO SECTION
+       SECCIÓN HERO (PORTADA LIMPIA Y EQUILIBRADA)
        ========================================================= -->
-  <section class="relative overflow-hidden bg-gradient-to-b from-ivory via-white to-white pt-10 pb-14 sm:pt-14 sm:pb-20 border-b border-gold/15">
-    <!-- Decoración sutil dorada -->
-    <div class="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-gold/5 blur-3xl"></div>
-    <div class="pointer-events-none absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-gold/5 blur-3xl"></div>
+  <section id="hero-section" class="relative bg-white overflow-hidden border-b border-gold/25">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        <!-- Columna Izquierda -->
-        <div class="lg:col-span-7 text-left">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold-soft border border-gold/35 text-gold-dark text-xs font-semibold tracking-wide mb-5">
+        <!-- Columna Izquierda: Texto Principal -->
+        <div class="lg:col-span-7 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-soft border border-gold/40 mb-6">
             <span class="w-2 h-2 rounded-full bg-gold"></span>
-            RESERVA ONLINE · ABONO 50% VÍA YAPPY
+            <span class="text-[11px] font-bold uppercase tracking-widest text-gold-dark">
+              Reserva Online • Abono 50% vía Yappy
+            </span>
           </div>
 
-          <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-obsidian leading-[1.12] tracking-tight">
-            Precisión, elegancia y estilo en cada <span class="gold-gradient-text italic">corte.</span>
+          <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-obsidian leading-[1.12] mb-6">
+            Precisión, elegancia y estilo en cada <span class="text-gold italic">corte.</span>
           </h1>
 
-          <p class="mt-5 text-base sm:text-lg text-charcoal max-w-2xl leading-relaxed">
-            En <strong class="text-obsidian font-semibold">GoldenBarber</strong> elevamos tu imagen con atención personalizada y cero filas. Explora nuestros estilos, elige tu horario y separa tu cupo abonando solo el <strong class="text-gold-dark font-semibold">50% por Yappy</strong>.
+          <p class="text-charcoal text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 mb-8 leading-relaxed">
+            En <strong class="text-obsidian">GoldenBarber</strong> elevamos tu imagen con atención personalizada y cero filas. Explora nuestros estilos, elige tu horario y separa tu cupo abonando solo el <strong class="text-gold-dark">50% por Yappy</strong>.
           </p>
 
-          <div class="mt-8 flex flex-wrap items-center gap-4">
-            <a href="#reservar" class="gold-btn text-white font-semibold px-7 py-3.5 rounded-xl text-sm sm:text-base shadow-gold-md inline-flex items-center gap-2">
-              <span>Agendar mi Cita Ahora</span>
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-              </svg>
+          <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+            <a href="#reservar" class="w-full sm:w-auto gold-btn text-white font-bold text-xs sm:text-sm uppercase tracking-wider px-8 py-4 rounded-xl shadow-gold-sm text-center">
+              Agendar mi Cita Ahora
             </a>
-            <a href="#catalogo" class="px-6 py-3.5 rounded-xl border border-gold/40 bg-white hover:bg-gold-soft text-obsidian font-semibold text-sm sm:text-base transition-colors">
+            <a href="#catalogo" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-white hover:bg-ivory text-obsidian border border-gold/40 font-bold text-xs sm:text-sm uppercase tracking-wider transition-colors text-center">
               Ver Estilos de Cortes
             </a>
           </div>
 
-          <!-- Datos clave -->
-          <div class="mt-10 pt-6 border-t border-gold/20 grid grid-cols-3 gap-4 max-w-lg">
+          <!-- Métricas de Confianza -->
+          <div class="mt-10 pt-8 border-t border-gold/20 grid grid-cols-3 gap-4 text-center lg:text-left">
             <div>
               <p class="font-serif text-xl sm:text-2xl font-bold text-gold-dark">50%</p>
               <p class="text-xs text-charcoal mt-0.5">Abono para separar cupo</p>
@@ -179,104 +165,109 @@
           </div>
         </div>
 
-        <!-- Columna Derecha: Tarjeta Emblema -->
+        <!-- Columna Derecha: Escudo GoldenBarber y Agenda Diciembre -->
         <div class="lg:col-span-5">
-          <div class="bg-white rounded-3xl border border-gold/40 p-6 sm:p-8 shadow-gold-md relative">
-            <div class="flex flex-col items-center text-center border border-gold/25 rounded-2xl p-6 bg-gradient-to-b from-gold-soft/60 to-white">
-              <div class="w-24 h-24 rounded-full border-2 border-gold/60 bg-white p-2 shadow-gold-sm flex items-center justify-center mb-4">
+          <div class="bg-white rounded-3xl border border-gold/35 p-5 sm:p-7 shadow-gold-lg">
+            <div class="rounded-2xl bg-gradient-to-b from-white via-ivory/60 to-gold-soft border border-gold/25 p-6 sm:p-8 text-center relative">
+              <div class="absolute top-3 left-3 w-5 h-5 border-t-2 border-l-2 border-gold"></div>
+              <div class="absolute top-3 right-3 w-5 h-5 border-t-2 border-r-2 border-gold"></div>
+              <div class="absolute bottom-3 left-3 w-5 h-5 border-b-2 border-l-2 border-gold"></div>
+              <div class="absolute bottom-3 right-3 w-5 h-5 border-b-2 border-r-2 border-gold"></div>
+
+              <div class="w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-full bg-white border-2 border-gold p-2 shadow-sm flex items-center justify-center mb-4 overflow-hidden">
                 <img
                   src="LOGO%20GOLDENBARBER%20.PNG"
-                  alt="Emblema GoldenBarber"
+                  alt="Escudo GoldenBarber"
                   class="w-full h-full object-contain"
-                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                  onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logo.png';}else{this.style.display='none';}"
                 />
-                <span class="hidden w-full h-full items-center justify-center font-serif font-bold text-gold text-2xl">GB</span>
               </div>
-              <h2 class="font-serif text-2xl font-bold text-obsidian tracking-wide">GOLDEN<span class="text-gold">BARBER</span></h2>
-              <p class="text-xs uppercase tracking-[0.22em] text-gold-dark font-semibold mt-1">Est. Panamá</p>
-              <p class="text-sm text-charcoal mt-3 leading-relaxed">
+
+              <h2 class="font-serif text-2xl sm:text-3xl font-bold tracking-wider text-obsidian">
+                GOLDEN<span class="text-gold">BARBER</span>
+              </h2>
+              <p class="text-[11px] uppercase tracking-[0.3em] text-gold-dark font-semibold mt-1">
+                Est. Panamá
+              </p>
+              <p class="text-xs text-charcoal mt-4 max-w-xs mx-auto leading-relaxed">
                 Cortes clásicos, fades modernos, perfilado de cejas, ritual de barba y diseños personalizados.
               </p>
             </div>
 
-            <div class="mt-4 flex items-center justify-between px-4 py-3 rounded-xl bg-gold-soft/70 border border-gold/25 text-xs">
-              <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-lg bg-gold/15 text-gold-dark flex items-center justify-center font-bold">★</span>
+            <div class="mt-4 bg-ivory border border-gold/30 rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gold/15 text-gold-dark flex items-center justify-center font-bold shrink-0">
+                  ★
+                </div>
                 <div>
-                  <p class="font-semibold text-obsidian">Agenda de Diciembre Abierta</p>
-                  <p class="text-charcoal">Consulta las tarifas especiales festivas</p>
+                  <p class="text-xs font-bold text-obsidian">Agenda de Diciembre Abierta</p>
+                  <p class="text-[11px] text-charcoal">Consulta las tarifas especiales festivas</p>
                 </div>
               </div>
-              <a href="#festivos" class="text-gold-dark font-semibold hover:underline whitespace-nowrap">Ver fechas →</a>
+              <a href="#festivos" class="text-xs font-bold text-gold-dark hover:underline shrink-0">
+                Ver fechas →
+              </a>
             </div>
           </div>
         </div>
+
       </div>
     </div>
   </section>
 
   <!-- =========================================================
-       CATÁLOGO DE ESTILOS Y PRECIOS
+       CATÁLOGO DE ESTILOS Y PRECIOS (CON FOTO DE FONDO ESTILO CATÁLOGO)
        ========================================================= -->
-  <section id="catalogo" class="relative py-14 sm:py-20 bg-white overflow-hidden">
-    <!-- Foto de fondo bien encuadrada al tamaño de la sección -->
-    <div class="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden">
+  <section id="catalogo" class="relative py-14 sm:py-20 bg-white border-b border-gold/25 overflow-hidden">
+    <!-- Imagen de fondo centrada con el mismo estilo visual en todas las secciones -->
+    <div class="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden">
       <img
         src="Photoroom_20261201_193814.PNG"
-        alt="Estilo de corte GoldenBarber"
-        class="h-full max-h-[820px] w-auto max-w-none object-contain object-center opacity-70 select-none"
-        style="-webkit-mask-image: radial-gradient(ellipse 75% 88% at 50% 50%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 75% 88% at 50% 50%, #000 58%, transparent 100%);"
-        onerror="this.parentElement.style.display='none';"
+        alt=""
+        aria-hidden="true"
+        class="w-auto h-[88%] max-h-[820px] max-w-none object-contain object-center opacity-65"
+        style="-webkit-mask-image: radial-gradient(ellipse 68% 82% at 50% 50%, black 55%, transparent 100%); mask-image: radial-gradient(ellipse 68% 82% at 50% 50%, black 55%, transparent 100%);"
       />
     </div>
 
     <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-2xl mx-auto mb-12">
-        <span class="text-xs font-bold uppercase tracking-[0.2em] text-gold-dark bg-gold-soft px-3.5 py-1.5 rounded-full border border-gold/30">
+      <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+        <span class="inline-block px-4 py-1 rounded-full bg-gold-soft border border-gold/35 text-[11px] font-bold uppercase tracking-widest text-gold-dark mb-3">
           Catálogo Oficial
         </span>
-        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-obsidian mt-4">
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-obsidian mb-3">
           Estilos y <span class="text-gold">Precios</span>
         </h2>
-        <p class="text-charcoal text-sm sm:text-base mt-2.5">
+        <p class="text-sm text-charcoal">
           Selecciona el servicio de tu preferencia. Para confirmar tu espacio solo abonas el <strong class="text-obsidian">50% por Yappy</strong>.
         </p>
       </div>
 
-      <!-- Grid de Servicios (Renderizado vía JS) -->
-      <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      <!-- Grid dinámico de cortes -->
+      <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
 
-      <!-- Recuadro decorativo inferior del catálogo -->
-      <div class="mt-12 rounded-3xl border border-gold/40 bg-white/75 p-6 sm:p-8 shadow-gold-sm flex flex-col md:flex-row items-center justify-between gap-6">
-        <div class="flex items-center gap-4 text-center md:text-left flex-col sm:flex-row">
-          <div class="w-14 h-14 rounded-2xl border border-gold/50 bg-white flex items-center justify-center p-2 shrink-0 shadow-gold-sm">
+      <!-- Recuadro decorativo inferior -->
+      <div class="mt-10 bg-white/75 backdrop-blur-xs rounded-3xl border border-gold/35 p-6 sm:p-7 shadow-gold-sm flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex items-center gap-4 text-center md:text-left">
+          <div class="hidden sm:flex w-14 h-14 rounded-2xl bg-gold-soft border border-gold/40 p-2 items-center justify-center shrink-0">
             <img
               src="LOGO%20GOLDENBARBER%20.PNG"
               alt="Logo GoldenBarber"
               class="w-full h-full object-contain"
-              onerror="this.style.display='none';"
+              onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logo.png';}else{this.style.display='none';}"
             />
           </div>
           <div>
-            <p class="text-[11px] uppercase tracking-[0.2em] font-bold text-gold-dark">Atención Personalizada</p>
-            <h3 class="font-serif text-xl sm:text-2xl font-bold text-obsidian mt-0.5">
-              ¿Buscas un diseño único o servicio a domicilio?
-            </h3>
-            <p class="text-sm text-charcoal mt-1">
-              Separa tu turno en línea en menos de un minuto o escríbenos directo por WhatsApp para coordinar detalles.
-            </p>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-gold-dark block">Atención Personalizada</span>
+            <h3 class="font-serif text-lg sm:text-xl font-bold text-obsidian">¿Buscas un diseño único o servicio a domicilio?</h3>
+            <p class="text-xs text-charcoal mt-0.5">Separa tu turno en línea en menos de un minuto o escríbenos directo por WhatsApp para coordinar detalles.</p>
           </div>
         </div>
         <div class="flex flex-wrap items-center justify-center gap-3 shrink-0">
-          <a href="#reservar" class="gold-btn text-white text-xs sm:text-sm font-semibold px-5 py-3 rounded-xl shadow-gold-sm">
+          <a href="#reservar" class="gold-btn text-white text-xs font-bold uppercase tracking-wider px-5 py-3 rounded-xl shadow-gold-sm">
             Ir a Reservar
           </a>
-          <a
-            href="https://wa.me/50764409966?text=Hola%20GoldenBarber%2C%20quisiera%20consultar%20sobre%20un%20corte%20o%20dise%C3%B1o."
-            target="_blank"
-            rel="noopener noreferrer"
-            class="px-5 py-3 rounded-xl border border-gold/45 bg-white hover:bg-gold-soft text-obsidian text-xs sm:text-sm font-semibold transition-colors"
-          >
+          <a href="https://wa.me/50764409966" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl border border-gold/40 bg-white/85 hover:bg-ivory text-obsidian text-xs font-bold uppercase tracking-wider transition-colors">
             Consultar por WhatsApp
           </a>
         </div>
@@ -285,96 +276,101 @@
   </section>
 
   <!-- =========================================================
-       SECCIÓN DÍAS FESTIVOS (DICIEMBRE)
+       TARIFAS ESPECIALES DÍAS FESTIVOS (IMAGEN ENCUADRADA EN LA CARTA)
        ========================================================= -->
-  <section id="festivos" class="relative py-12 sm:py-16 bg-gradient-to-b from-ivory/70 via-white to-ivory/70 border-y border-gold/25 overflow-hidden">
+  <section id="festivos" class="relative py-14 sm:py-20 bg-ivory/70 border-b border-gold/25 overflow-hidden">
     <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <!-- Contenedor principal con foto encuadrada dentro de la carta -->
-      <div class="bg-white/40 rounded-3xl border border-gold/50 p-6 sm:p-8 shadow-md relative overflow-hidden">
-        <div class="pointer-events-none absolute inset-0 z-0 flex items-center justify-center">
+      <div class="relative overflow-hidden bg-white/75 backdrop-blur-xs rounded-3xl border border-gold/40 p-6 sm:p-10 shadow-gold-sm">
+        <!-- Imagen encuadrada dentro de la carta para que no sobresalga ni se deforme -->
+        <div class="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden">
           <img
             src="Photoroom_20261201_194456.PNG"
-            alt="Estilo navideño GoldenBarber"
-            class="h-full w-auto max-w-full object-contain object-center opacity-70 select-none"
-            style="-webkit-mask-image: radial-gradient(ellipse 72% 88% at 50% 50%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 72% 88% at 50% 50%, #000 58%, transparent 100%);"
-            onerror="this.parentElement.style.display='none';"
+            alt=""
+            aria-hidden="true"
+            class="w-auto h-[108%] max-w-none object-contain object-center opacity-55"
+            style="-webkit-mask-image: radial-gradient(ellipse 62% 85% at 50% 50%, black 50%, transparent 100%); mask-image: radial-gradient(ellipse 62% 85% at 50% 50%, black 50%, transparent 100%);"
           />
         </div>
 
         <div class="relative z-10">
-          <div class="inline-block bg-gold text-white text-[11px] font-bold uppercase tracking-widest px-3.5 py-1 rounded-full mb-4">
+          <span class="inline-block px-4 py-1 rounded-full bg-gold text-white text-[10px] font-bold uppercase tracking-widest mb-4">
             Temporada Navideña
-          </div>
-
-          <div class="flex items-center gap-3">
-            <span class="w-9 h-9 rounded-xl bg-gold-soft border border-gold/40 flex items-center justify-center text-gold-dark font-bold">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-            </span>
-            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-obsidian">Tarifas Especiales Días Festivos</h2>
-          </div>
-
-          <p class="text-sm sm:text-base text-charcoal mt-3 max-w-3xl leading-relaxed">
-            Durante los días festivos de diciembre aplican tarifas únicas especiales: <strong class="text-obsidian">20 y 21 Dic</strong> (8:00 AM – 8:00 PM), <strong class="text-obsidian">22 y 23 Dic</strong> (5:00 AM – 8:00 PM) con turnos cada <strong class="text-obsidian">45 minutos</strong> ($15), y <strong class="text-obsidian">24 Dic</strong> (4:00 AM – 9:00 PM) y <strong class="text-obsidian">31 Dic</strong> con turnos de <strong class="text-obsidian">1 hora</strong> ($17).
+          </span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-obsidian mb-2">
+            Tarifas Especiales Días Festivos
+          </h2>
+          <p class="text-xs sm:text-sm text-charcoal max-w-3xl mb-7 leading-relaxed">
+            Durante los días festivos de diciembre aplican tarifas únicas especiales y horarios extendidos: <strong class="text-obsidian">20 y 21 Dic</strong> (8:00 AM – 8:00 PM), <strong class="text-obsidian">22 y 23 Dic</strong> (5:00 AM – 8:00 PM) y <strong class="text-obsidian">24 Dic</strong> (4:00 AM – 9:00 PM con turnos de 1 hora).
           </p>
 
-          <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <!-- Tarjeta 1 -->
-            <button type="button" onclick="selectHolidayPackage('Previo Navidad (20–23 Dic - 45 min)', 15.00, '2026-12-20')" class="text-left p-5 rounded-2xl border border-gold/35 bg-white/75 hover:border-gold hover:bg-gold-soft/80 transition-all group">
-              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-gold-soft text-gold-dark">Previo Navidad · 45 Min</span>
-              <h3 class="font-serif text-lg font-bold text-obsidian mt-3">20, 21, 22 y 23 de Diciembre</h3>
-              <p class="text-[11px] text-charcoal mt-1">20–21: 8AM–8PM · 22–23: 5AM–8PM</p>
-              <div class="mt-3 pt-3 border-t border-gold/15 flex items-baseline justify-between">
-                <div>
-                  <span class="font-serif text-2xl font-bold text-obsidian">$15.00</span>
-                  <p class="text-xs text-gold-dark font-semibold">Abono 50%: $7.50</p>
-                </div>
-                <span class="text-xs font-semibold text-gold-dark group-hover:translate-x-0.5 transition-transform">Elegir fecha →</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Card 1 -->
+            <div onclick="selectHolidayDate('2026-12-20')" class="cursor-pointer rounded-2xl border border-gold/40 bg-white/75 hover:bg-white p-5 transition-all shadow-xs flex flex-col justify-between">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-gold-soft text-gold-dark text-[10px] font-bold uppercase tracking-wider mb-3">
+                  20–21 (8AM-8PM) • 22–23 (5AM-8PM)
+                </span>
+                <h3 class="font-serif text-lg font-bold text-obsidian">20, 21, 22 y 23 de Diciembre</h3>
               </div>
-            </button>
+              <div class="mt-5 pt-3 border-t border-gold/20 flex items-baseline justify-between">
+                <div>
+                  <span class="font-serif text-2xl font-bold text-obsidian block">$15.00</span>
+                  <span class="text-[11px] font-semibold text-gold-dark">Abono 50%: $7.50</span>
+                </div>
+                <span class="text-xs font-bold text-gold-dark">Elegir fecha →</span>
+              </div>
+            </div>
 
-            <!-- Tarjeta 2 -->
-            <button type="button" onclick="selectHolidayPackage('Navidad (24 Dic - Turno 1 hora)', 17.00, '2026-12-24')" class="text-left p-5 rounded-2xl border border-gold/50 bg-white/75 hover:border-gold hover:bg-gold-soft/80 transition-all group">
-              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-gold text-white">Navidad · Turnos 1 Hora</span>
-              <h3 class="font-serif text-lg font-bold text-obsidian mt-3">24 de Diciembre</h3>
-              <p class="text-[11px] text-charcoal mt-1">Horario especial: 4:00 AM – 9:00 PM</p>
-              <div class="mt-3 pt-3 border-t border-gold/15 flex items-baseline justify-between">
-                <div>
-                  <span class="font-serif text-2xl font-bold text-obsidian">$17.00</span>
-                  <p class="text-xs text-gold-dark font-semibold">Abono 50%: $8.50</p>
-                </div>
-                <span class="text-xs font-semibold text-gold-dark group-hover:translate-x-0.5 transition-transform">Elegir fecha →</span>
+            <!-- Card 2 -->
+            <div onclick="selectHolidayDate('2026-12-24')" class="cursor-pointer rounded-2xl border-2 border-gold bg-white/80 hover:bg-white p-5 transition-all shadow-sm flex flex-col justify-between">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-gold text-white text-[10px] font-bold uppercase tracking-wider mb-3">
+                  Navidad • 4:00 AM – 9:00 PM (1 Hora)
+                </span>
+                <h3 class="font-serif text-lg font-bold text-obsidian">24 de Diciembre</h3>
               </div>
-            </button>
+              <div class="mt-5 pt-3 border-t border-gold/20 flex items-baseline justify-between">
+                <div>
+                  <span class="font-serif text-2xl font-bold text-obsidian block">$17.00</span>
+                  <span class="text-[11px] font-semibold text-gold-dark">Abono 50%: $8.50</span>
+                </div>
+                <span class="text-xs font-bold text-gold-dark">Elegir fecha →</span>
+              </div>
+            </div>
 
-            <!-- Tarjeta 3 -->
-            <button type="button" onclick="selectHolidayPackage('Previo Año Nuevo (28–30 Dic - 45 min)', 15.00, '2026-12-29')" class="text-left p-5 rounded-2xl border border-gold/35 bg-white/75 hover:border-gold hover:bg-gold-soft/80 transition-all group">
-              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-gold-soft text-gold-dark">Previo Año Nuevo · 45 Min</span>
-              <h3 class="font-serif text-lg font-bold text-obsidian mt-3">28, 29 y 30 de Diciembre</h3>
-              <p class="text-[11px] text-charcoal mt-1">Turnos cada 45 min · Almuerzo 12–1 PM</p>
-              <div class="mt-3 pt-3 border-t border-gold/15 flex items-baseline justify-between">
-                <div>
-                  <span class="font-serif text-2xl font-bold text-obsidian">$15.00</span>
-                  <p class="text-xs text-gold-dark font-semibold">Abono 50%: $7.50</p>
-                </div>
-                <span class="text-xs font-semibold text-gold-dark group-hover:translate-x-0.5 transition-transform">Elegir fecha →</span>
+            <!-- Card 3 -->
+            <div onclick="selectHolidayDate('2026-12-28')" class="cursor-pointer rounded-2xl border border-gold/40 bg-white/75 hover:bg-white p-5 transition-all shadow-xs flex flex-col justify-between">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-gold-soft text-gold-dark text-[10px] font-bold uppercase tracking-wider mb-3">
+                  Previo Año Nuevo • 45 Min
+                </span>
+                <h3 class="font-serif text-lg font-bold text-obsidian">28, 29 y 30 de Diciembre</h3>
               </div>
-            </button>
+              <div class="mt-5 pt-3 border-t border-gold/20 flex items-baseline justify-between">
+                <div>
+                  <span class="font-serif text-2xl font-bold text-obsidian block">$15.00</span>
+                  <span class="text-[11px] font-semibold text-gold-dark">Abono 50%: $7.50</span>
+                </div>
+                <span class="text-xs font-bold text-gold-dark">Elegir fecha →</span>
+              </div>
+            </div>
 
-            <!-- Tarjeta 4 -->
-            <button type="button" onclick="selectHolidayPackage('Año Nuevo (31 Dic - Turno 1 hora)', 17.00, '2026-12-31')" class="text-left p-5 rounded-2xl border border-gold/50 bg-white/75 hover:border-gold hover:bg-gold-soft/80 transition-all group">
-              <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-gold text-white">Año Nuevo · Turnos 1 Hora</span>
-              <h3 class="font-serif text-lg font-bold text-obsidian mt-3">31 de Diciembre</h3>
-              <p class="text-[11px] text-charcoal mt-1">Turnos de 1 hora · Almuerzo 12–1 PM</p>
-              <div class="mt-3 pt-3 border-t border-gold/15 flex items-baseline justify-between">
-                <div>
-                  <span class="font-serif text-2xl font-bold text-obsidian">$17.00</span>
-                  <p class="text-xs text-gold-dark font-semibold">Abono 50%: $8.50</p>
-                </div>
-                <span class="text-xs font-semibold text-gold-dark group-hover:translate-x-0.5 transition-transform">Elegir fecha →</span>
+            <!-- Card 4 -->
+            <div onclick="selectHolidayDate('2026-12-31')" class="cursor-pointer rounded-2xl border-2 border-gold bg-white/80 hover:bg-white p-5 transition-all shadow-sm flex flex-col justify-between">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-gold text-white text-[10px] font-bold uppercase tracking-wider mb-3">
+                  Año Nuevo • Turnos 1 Hora
+                </span>
+                <h3 class="font-serif text-lg font-bold text-obsidian">31 de Diciembre</h3>
               </div>
-            </button>
+              <div class="mt-5 pt-3 border-t border-gold/20 flex items-baseline justify-between">
+                <div>
+                  <span class="font-serif text-2xl font-bold text-obsidian block">$17.00</span>
+                  <span class="text-[11px] font-semibold text-gold-dark">Abono 50%: $8.50</span>
+                </div>
+                <span class="text-xs font-bold text-gold-dark">Elegir fecha →</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -382,286 +378,234 @@
   </section>
 
   <!-- =========================================================
-       SECCIÓN DE RESERVA EN LÍNEA + RESUMEN YAPPY
+       SECCIÓN RESERVAR CITA (CON MISMO EFECTO VISUAL DE FONDO)
        ========================================================= -->
-  <section id="reservar" class="relative py-14 sm:py-20 bg-white overflow-hidden">
-    <!-- Foto de fondo bien proporcionada en la sección de reservas -->
-    <div class="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden">
+  <section id="reservar" class="relative py-14 sm:py-20 bg-white border-b border-gold/25 overflow-hidden">
+    <!-- Imagen de fondo centrada con el mismo estilo visual en todas las secciones -->
+    <div class="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden">
       <img
-        src="Photoroom_20261201_193758.PNG"
-        alt="Reserva tu cita en GoldenBarber"
-        class="h-full max-h-[820px] w-auto max-w-none object-contain object-center opacity-70 select-none"
-        style="-webkit-mask-image: radial-gradient(ellipse 75% 88% at 50% 50%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 75% 88% at 50% 50%, #000 58%, transparent 100%);"
-        onerror="this.parentElement.style.display='none';"
+        src="Photoroom_20261201_194125.PNG"
+        alt=""
+        aria-hidden="true"
+        class="w-auto h-[88%] max-h-[820px] max-w-none object-contain object-center opacity-65"
+        style="-webkit-mask-image: radial-gradient(ellipse 68% 82% at 50% 50%, black 55%, transparent 100%); mask-image: radial-gradient(ellipse 68% 82% at 50% 50%, black 55%, transparent 100%);"
       />
     </div>
 
     <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="text-center max-w-2xl mx-auto mb-12">
-        <span class="text-xs font-bold uppercase tracking-[0.2em] text-gold-dark bg-gold-soft px-3.5 py-1.5 rounded-full border border-gold/30">
+      <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+        <span class="inline-block px-4 py-1 rounded-full bg-gold-soft border border-gold/35 text-[11px] font-bold uppercase tracking-widest text-gold-dark mb-3">
           Agenda Digital
         </span>
-        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-obsidian mt-4">
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-obsidian mb-3">
           Reserva tu <span class="text-gold">Cita</span>
         </h2>
-        <p class="text-charcoal text-sm sm:text-base mt-2.5">
-          Completa tus datos, selecciona fecha y hora disponible, y realiza tu abono del <strong class="text-obsidian">50% por Yappy</strong> para asegurar tu espacio.
+        <p class="text-sm text-charcoal">
+          Completa tus datos, selecciona fecha y horario disponible, y envía tu abono del 50% vía Yappy para asegurar tu turno.
         </p>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <!-- Formulario (7 columnas) -->
-        <form id="booking-form" class="lg:col-span-7 bg-white/75 rounded-3xl border border-gold/35 p-6 sm:p-8 shadow-card space-y-6">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <div>
-              <label for="client-name" class="block text-xs font-bold uppercase tracking-wider text-obsidian mb-2">
-                Nombre Completo *
-              </label>
-              <input
-                type="text"
-                id="client-name"
-                required
-                placeholder="Ej. Carlos Mendoza"
-                class="w-full px-4 py-3 rounded-xl border border-gold/30 bg-ivory/40 focus:bg-white focus:outline-none focus:border-gold text-sm text-obsidian"
-              />
-            </div>
+        <!-- Formulario -->
+        <div class="lg:col-span-7 bg-white/75 backdrop-blur-xs rounded-3xl border border-gold/35 p-6 sm:p-8 shadow-gold-sm">
+          <form id="booking-form" class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="client-name" class="block text-xs font-bold uppercase tracking-wider text-obsidian mb-1.5">
+                  Nombre Completo
+                </label>
+                <input
+                  type="text"
+                  id="client-name"
+                  required
+                  placeholder="Ej. Carlos Mendoza"
+                  class="w-full px-4 py-3 rounded-xl border border-gold/35 bg-white/85 focus:bg-white focus:border-gold focus:outline-none text-sm text-obsidian"
+                />
+              </div>
 
-            <div>
-              <label for="client-phone" class="block text-xs font-bold uppercase tracking-wider text-obsidian mb-2">
-                Teléfono / WhatsApp *
-              </label>
-              <input
-                type="tel"
-                id="client-phone"
-                required
-                placeholder="Ej. 6123-4567"
-                class="w-full px-4 py-3 rounded-xl border border-gold/30 bg-ivory/40 focus:bg-white focus:outline-none focus:border-gold text-sm text-obsidian"
-              />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <div>
-              <label for="service-select" class="block text-xs font-bold uppercase tracking-wider text-obsidian mb-2">
-                Servicio o Tarifa *
-              </label>
-              <select
-                id="service-select"
-                required
-                onchange="updateSummary()"
-                class="w-full px-4 py-3 rounded-xl border border-gold/30 bg-ivory/40 focus:bg-white focus:outline-none focus:border-gold text-sm text-obsidian"
-              ></select>
-            </div>
-
-            <div>
-              <label for="booking-date" class="block text-xs font-bold uppercase tracking-wider text-obsidian mb-2">
-                Fecha de la Cita *
-              </label>
-              <input
-                type="date"
-                id="booking-date"
-                required
-                onchange="renderTimeSlots()"
-                class="w-full px-4 py-3 rounded-xl border border-gold/30 bg-ivory/40 focus:bg-white focus:outline-none focus:border-gold text-sm text-obsidian"
-              />
-            </div>
-          </div>
-
-          <!-- Horarios Disponibles -->
-          <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-              <label class="block text-xs font-bold uppercase tracking-wider text-obsidian">
-                Horarios Disponibles *
-              </label>
-              <div class="flex items-center gap-3 text-[11px]">
-                <span class="text-red-600 font-semibold">● Ocupado (12:00 PM almuerzo / reservado)</span>
-                <span class="text-gold-dark font-semibold">● Después del cierre (+$5/h)</span>
+              <div>
+                <label for="client-phone" class="block text-xs font-bold uppercase tracking-wider text-obsidian mb-1.5">
+                  Teléfono / WhatsApp
+                </label>
+                <input
+                  type="tel"
+                  id="client-phone"
+                  required
+                  placeholder="Ej. 6440-9966"
+                  class="w-full px-4 py-3 rounded-xl border border-gold/35 bg-white/85 focus:bg-white focus:border-gold focus:outline-none text-sm text-obsidian"
+                />
               </div>
             </div>
-            <p id="schedule-day-info" class="text-xs text-charcoal bg-gold-soft/75 border border-gold/30 rounded-xl px-3.5 py-2 mb-3"></p>
-            <div id="time-slots-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
-            <p id="slot-error" class="hidden text-xs text-red-600 font-medium mt-2">
-              Por favor selecciona un horario disponible antes de confirmar.
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="service-select" class="block text-xs font-bold uppercase tracking-wider text-obsidian mb-1.5">
+                  Estilo / Servicio
+                </label>
+                <select
+                  id="service-select"
+                  class="w-full px-4 py-3 rounded-xl border border-gold/35 bg-white/85 focus:bg-white focus:border-gold focus:outline-none text-sm text-obsidian"
+                ></select>
+              </div>
+
+              <div>
+                <label for="booking-date" class="block text-xs font-bold uppercase tracking-wider text-obsidian mb-1.5">
+                  Fecha de la Cita
+                </label>
+                <input
+                  type="date"
+                  id="booking-date"
+                  required
+                  class="w-full px-4 py-3 rounded-xl border border-gold/35 bg-white/85 focus:bg-white focus:border-gold focus:outline-none text-sm text-obsidian"
+                />
+              </div>
+            </div>
+
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <label class="block text-xs font-bold uppercase tracking-wider text-obsidian">
+                  Horarios Disponibles
+                </label>
+                <span id="schedule-day-info" class="text-[11px] font-semibold text-gold-dark"></span>
+              </div>
+              <div id="time-slots-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+              <div class="mt-2.5 flex flex-wrap items-center gap-3 text-[11px] text-charcoal">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span> 12:00 PM – 1:00 PM Almuerzo (Ocupado)</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-gold inline-block"></span> Después del cierre: +$5.00 por cada hora adicional</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="client-notes" class="block text-xs font-bold uppercase tracking-wider text-obsidian mb-1.5">
+                Detalles adicionales (Opcional)
+              </label>
+              <textarea
+                id="client-notes"
+                rows="2"
+                placeholder="Ej. Mid fade con diseño en el costado o dirección si es a domicilio..."
+                class="w-full px-4 py-3 rounded-xl border border-gold/35 bg-white/85 focus:bg-white focus:border-gold focus:outline-none text-sm text-obsidian"
+              ></textarea>
+            </div>
+
+            <button type="submit" class="w-full gold-btn text-white font-bold text-xs sm:text-sm uppercase tracking-wider py-4 rounded-xl shadow-gold-sm">
+              Confirmar Reserva y Abrir WhatsApp
+            </button>
+          </form>
+
+          <!-- Mensaje de confirmación visual -->
+          <div id="booking-confirmation" class="hidden mt-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900"></div>
+        </div>
+
+        <!-- Resumen e Instrucciones Yappy -->
+        <div class="lg:col-span-5 bg-white/75 backdrop-blur-xs rounded-3xl border border-gold/35 p-6 sm:p-8 shadow-gold-sm space-y-5">
+          <div class="flex items-center justify-between border-b border-gold/20 pb-4">
+            <h3 class="font-serif text-xl font-bold text-obsidian">Resumen de tu Cita</h3>
+            <span id="holiday-badge" class="hidden px-2.5 py-1 rounded-full bg-gold text-white text-[10px] font-bold uppercase tracking-wider">
+              Tarifa Festiva
+            </span>
+          </div>
+
+          <div class="space-y-3 text-xs sm:text-sm">
+            <div class="flex justify-between gap-2">
+              <span class="text-charcoal">Servicio:</span>
+              <span id="summary-service" class="font-semibold text-obsidian text-right">—</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span class="text-charcoal">Fecha y Hora:</span>
+              <span id="summary-datetime" class="font-semibold text-obsidian text-right">—</span>
+            </div>
+            <div id="summary-extra-row" class="hidden justify-between gap-2 text-amber-800 bg-amber-50/90 px-3 py-2 rounded-xl border border-amber-200">
+              <span>Recargo fuera de horario (+$5/h):</span>
+              <span id="summary-extra" class="font-bold">+$0.00</span>
+            </div>
+            <div class="flex justify-between gap-2 pt-2 border-t border-gold/20">
+              <span class="text-charcoal">Precio Total:</span>
+              <span id="summary-total" class="font-serif text-lg font-bold text-obsidian">$0.00</span>
+            </div>
+            <div class="flex justify-between gap-2 bg-gold-soft/90 px-4 py-3 rounded-2xl border border-gold/35">
+              <span class="font-bold text-gold-dark">Abono 50% (Yappy):</span>
+              <span id="summary-deposit" class="font-serif text-xl font-bold text-gold-dark">$0.00</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-ivory/85 border border-gold/30 p-4 space-y-2.5">
+            <p class="text-xs font-bold uppercase tracking-wider text-obsidian">Pago Rápido por Yappy</p>
+            <p class="text-xs text-charcoal leading-relaxed">
+              Envía el abono del 50% al número oficial de <strong>GoldenBarber</strong> y adjunta tu captura por WhatsApp:
             </p>
-          </div>
-
-          <!-- Notas adicionales -->
-          <div>
-            <label for="client-notes" class="block text-xs font-bold uppercase tracking-wider text-obsidian mb-2">
-              Detalles del Corte o Dirección (si es a domicilio)
-            </label>
-            <textarea
-              id="client-notes"
-              rows="2"
-              placeholder="Ej. Mid fade con barba perfilada, o ubicación exacta para corte a domicilio..."
-              class="w-full px-4 py-3 rounded-xl border border-gold/30 bg-ivory/40 focus:bg-white focus:outline-none focus:border-gold text-sm text-obsidian"
-            ></textarea>
-          </div>
-
-          <button
-            type="submit"
-            class="w-full gold-btn text-white font-bold py-4 rounded-xl text-sm sm:text-base shadow-gold-md flex items-center justify-center gap-2"
-          >
-            <span>Confirmar Reserva y Ver Instrucciones Yappy</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
-          </button>
-        </form>
-
-        <!-- Resumen de Cita y Pago Yappy (5 columnas) -->
-        <aside class="lg:col-span-5 space-y-6">
-          <div class="bg-white/75 rounded-3xl border border-gold/45 p-6 sm:p-7 shadow-gold-sm">
-            <div class="flex items-center justify-between pb-4 border-b border-gold/20">
-              <h3 class="font-serif text-xl font-bold text-obsidian">Resumen de tu Cita</h3>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-gold/15 text-gold-dark">50% Abono</span>
-            </div>
-
-            <div class="mt-4 space-y-3 text-sm">
-              <div class="flex justify-between gap-3">
-                <span class="text-charcoal">Servicio:</span>
-                <span id="summary-service" class="font-semibold text-obsidian text-right">—</span>
-              </div>
-              <div class="flex justify-between gap-3">
-                <span class="text-charcoal">Fecha:</span>
-                <span id="summary-date" class="font-semibold text-obsidian">—</span>
-              </div>
-              <div class="flex justify-between gap-3">
-                <span class="text-charcoal">Hora:</span>
-                <span id="summary-time" class="font-semibold text-obsidian">Por elegir</span>
-              </div>
-              <div id="summary-surcharge-row" class="hidden flex justify-between gap-3 text-xs text-amber-800 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2">
-                <span id="summary-surcharge-label">Recargo fuera de cierre (+$5/h):</span>
-                <span id="summary-surcharge-amount" class="font-bold">+$0.00</span>
-              </div>
-              <div class="pt-3 border-t border-gold/20 flex justify-between items-baseline">
-                <span class="text-charcoal">Precio total:</span>
-                <span id="summary-total" class="font-serif text-lg font-bold text-obsidian">$0.00</span>
-              </div>
-              <div class="p-3.5 rounded-2xl bg-white/80 border border-gold/40 flex justify-between items-center">
-                <div>
-                  <p class="text-xs font-bold uppercase tracking-wider text-gold-dark">A pagar hoy por Yappy (50%)</p>
-                  <p class="text-[11px] text-charcoal">Saldo restante al finalizar tu corte</p>
-                </div>
-                <span id="summary-deposit" class="font-serif text-2xl font-bold text-gold-dark">$0.00</span>
-              </div>
-            </div>
-
-            <!-- Caja Yappy -->
-            <div class="mt-5 p-4 rounded-2xl bg-white/80 border border-gold/30">
-              <div class="flex items-center justify-between gap-2">
-                <div>
-                  <p class="text-[11px] uppercase tracking-wider font-bold text-charcoal">Número Oficial Yappy</p>
-                  <p class="font-serif text-xl font-bold text-obsidian tracking-wide mt-0.5">6440-9966</p>
-                </div>
-                <button
-                  type="button"
-                  onclick="copyYappyNumber()"
-                  class="px-3.5 py-2 rounded-lg bg-gold-soft hover:bg-gold/20 border border-gold/40 text-gold-dark text-xs font-bold transition-colors"
-                >
-                  Copiar número
-                </button>
-              </div>
-              <p id="copy-feedback" class="hidden text-xs text-emerald-700 font-semibold mt-2">
-                ✓ Número 6440-9966 copiado al portapapeles.
-              </p>
-              <p class="text-xs text-charcoal mt-2.5 leading-relaxed">
-                Envía tu abono del 50% a <strong class="text-obsidian">6440-9966</strong> indicando tu nombre y hora reservada.
-              </p>
+            <div class="flex items-center justify-between bg-white px-3.5 py-2.5 rounded-xl border border-gold/30">
+              <span class="font-serif text-base font-bold text-obsidian tracking-wider">6440-9966</span>
+              <button type="button" onclick="copyYappyNumber()" id="copy-yappy-btn" class="text-xs font-bold text-gold-dark hover:underline">
+                Copiar número
+              </button>
             </div>
           </div>
-
-          <!-- Confirmación tras enviar formulario -->
-          <div id="booking-confirmation" class="hidden rounded-3xl border border-emerald-500/40 bg-emerald-50/80 p-6 shadow-sm">
-            <div class="flex items-start gap-3">
-              <span class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold shrink-0">✓</span>
-              <div class="space-y-2 text-sm text-obsidian">
-                <h4 class="font-serif text-lg font-bold text-emerald-950">¡Solicitud de Cita Registrada!</h4>
-                <p id="confirmation-details" class="text-emerald-900 leading-relaxed"></p>
-                <a
-                  id="whatsapp-confirm-link"
-                  href="#"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="mt-2 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-colors"
-                >
-                  Enviar comprobante por WhatsApp →
-                </a>
-              </div>
-            </div>
-          </div>
-        </aside>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- =========================================================
-       PIE DE PÁGINA / CONTACTO
+       PIE DE PÁGINA Y CONTACTO
        ========================================================= -->
-  <footer id="contacto" class="bg-ivory/70 border-t border-gold/30 py-12">
+  <footer id="contacto" class="bg-ivory/70 py-12 sm:py-16">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="bg-white rounded-3xl border border-gold/35 p-6 sm:p-8 shadow-gold-sm grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="bg-white rounded-3xl border border-gold/35 p-6 sm:p-10 shadow-xs grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
         <div>
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-full border border-gold/45 bg-ivory p-1 flex items-center justify-center">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-10 h-10 rounded-full bg-white border border-gold p-1 flex items-center justify-center overflow-hidden">
               <img
                 src="LOGO%20GOLDENBARBER%20.PNG"
-                alt="Logo GoldenBarber"
+                alt="GoldenBarber"
                 class="w-full h-full object-contain"
-                onerror="this.style.display='none';"
+                onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logo.png';}else{this.style.display='none';}"
               />
             </div>
-            <span class="font-serif text-xl font-bold text-obsidian">
+            <span class="font-serif text-xl font-bold tracking-wider text-obsidian">
               GOLDEN<span class="text-gold">BARBER</span>
             </span>
           </div>
-          <p class="text-sm text-charcoal mt-3 leading-relaxed">
+          <p class="text-xs text-charcoal leading-relaxed">
             Cortes de precisión, estilo clásico y atención puntual. Separa tu cita en línea y asegura tu espacio sin esperas.
           </p>
         </div>
 
         <div>
-          <h4 class="font-serif text-lg font-bold text-obsidian mb-3">Horarios y Política</h4>
-          <ul class="space-y-1.5 text-xs sm:text-sm text-charcoal">
+          <h3 class="font-serif text-base font-bold text-obsidian mb-3">Horarios y Política</h3>
+          <ul class="text-xs text-charcoal space-y-1.5">
             <li><strong class="text-obsidian">Lunes:</strong> Cerrado</li>
             <li><strong class="text-obsidian">Martes:</strong> 8:00 AM – 3:00 PM · <strong class="text-obsidian">Miércoles:</strong> 10:00 AM – 8:00 PM</li>
             <li><strong class="text-obsidian">Jueves:</strong> 10:00 AM – 9:00 PM · <strong class="text-obsidian">Viernes:</strong> 10:00 AM – 10:00 PM</li>
             <li><strong class="text-obsidian">Sábado:</strong> 8:00 AM – 9:00 PM · <strong class="text-obsidian">Domingo:</strong> 11:00 AM – 5:00 PM</li>
             <li><strong class="text-obsidian">Diciembre Especial:</strong> 20–21 (8AM–8PM), 22–23 (5AM–8PM), 24 (4AM–9PM)</li>
-            <li class="text-xs text-red-600 font-medium">• Almuerzo diario bloqueado de 12:00 PM a 1:00 PM.</li>
-            <li class="text-xs text-gold-dark font-medium">• Turnos después de la hora de cierre tienen recargo de +$5.00 por cada hora adicional.</li>
+            <li class="text-red-600 font-semibold">• Almuerzo diario bloqueado de 12:00 PM a 1:00 PM.</li>
+            <li class="text-gold-dark font-semibold">• Turnos después de la hora de cierre tienen recargo de +$5.00 por cada hora adicional.</li>
           </ul>
         </div>
 
         <div>
-          <h4 class="font-serif text-lg font-bold text-obsidian mb-3">Contacto y Pagos</h4>
-          <p class="text-sm text-charcoal">
-            <strong class="text-obsidian">Yappy / WhatsApp:</strong> 6440-9966
-          </p>
-          <p class="text-sm text-charcoal mt-1">
-            <strong class="text-obsidian">Ubicación:</strong> Panamá · Atención en local y a domicilio
-          </p>
-          <a
-            href="https://wa.me/50764409966"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
-          >
+          <h3 class="font-serif text-base font-bold text-obsidian mb-3">Contacto y Pagos</h3>
+          <ul class="text-xs text-charcoal space-y-1.5 mb-4">
+            <li><strong class="text-obsidian">Yappy / WhatsApp:</strong> 6440-9966</li>
+            <li><strong class="text-obsidian">Ubicación:</strong> Panamá • Atención en local y a domicilio</li>
+          </ul>
+          <a href="https://wa.me/50764409966" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
             Escribir al WhatsApp
           </a>
         </div>
       </div>
 
-      <div class="mt-6 pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-charcoal">
+      <div class="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-charcoal">
         <p>© 2026 GoldenBarber. Todos los derechos reservados.</p>
         <div class="flex items-center gap-4">
-          <p class="text-gold-dark font-medium">Estilo · Precisión · Puntualidad</p>
+          <p class="text-gold-dark font-semibold">Estilo · Precisión · Puntualidad</p>
           <button
             type="button"
-            onclick="openBarberPinModal()"
+            onclick="openBarberAccess()"
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gold/40 bg-white hover:bg-gold-soft text-obsidian font-semibold transition-colors"
           >
-            <span>🔒 Panel Barbero</span>
+            <span>🔒</span>
+            <span>Panel Barbero</span>
           </button>
         </div>
       </div>
@@ -669,9 +613,9 @@
   </footer>
 
   <!-- =========================================================
-       MODAL PIN DEL BARBERO
+       MODAL ACCESO PIN DEL BARBERO
        ========================================================= -->
-  <div id="barber-pin-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="barber-pin-modal" class="fixed inset-0 z-50 hidden bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl border-2 border-gold max-w-sm w-full p-6 sm:p-7 shadow-2xl relative">
       <button
         type="button"
@@ -683,31 +627,28 @@
       </button>
 
       <div class="text-center mb-5">
-        <div class="w-12 h-12 rounded-2xl bg-gold-soft border border-gold/40 text-gold-dark flex items-center justify-center text-lg font-bold mx-auto mb-3">
-          🔒
+        <div class="w-12 h-12 rounded-2xl bg-gold-soft border border-gold/40 text-gold-dark flex items-center justify-center text-lg mx-auto mb-3">
+          🔑
         </div>
         <h3 class="font-serif text-xl font-bold text-obsidian">Acceso del Barbero</h3>
-        <p class="text-xs text-charcoal mt-1">Ingresa tu PIN para gestionar citas, abonos Yappy y turnos.</p>
-        <p class="text-[11px] text-gold-dark font-semibold mt-1">PIN por defecto: <span class="font-mono font-bold">1234</span></p>
+        <p class="text-xs text-charcoal mt-1">Ingresa tu PIN para gestionar las citas, confirmar abonos Yappy y liberar horarios.</p>
+        <p class="text-[11px] text-gold-dark font-semibold mt-1">PIN inicial: <span class="font-mono">1234</span></p>
       </div>
 
-      <form id="barber-pin-form" class="space-y-4">
+      <form id="barber-pin-form" class="space-y-3.5">
         <input
           type="password"
           id="barber-pin-input"
           inputmode="numeric"
           maxlength="8"
-          placeholder="••••"
           required
-          class="w-full text-center tracking-[0.35em] font-mono text-lg rounded-xl border border-gold/40 bg-ivory/50 px-4 py-3 text-obsidian focus:border-gold focus:bg-white focus:outline-none"
+          placeholder="Ingresa el PIN"
+          class="w-full text-center tracking-[0.35em] font-mono text-lg px-4 py-3 rounded-xl border border-gold/40 bg-ivory/60 focus:bg-white focus:border-gold focus:outline-none text-obsidian"
         />
-        <p id="barber-pin-error" class="hidden text-xs text-red-600 text-center font-semibold">
+        <p id="barber-pin-error" class="hidden text-center text-xs font-semibold text-red-600">
           PIN incorrecto. Intenta nuevamente.
         </p>
-        <button
-          type="submit"
-          class="w-full py-3 px-4 rounded-xl gold-btn text-white font-bold text-xs uppercase tracking-wider shadow-gold-sm"
-        >
+        <button type="submit" class="w-full gold-btn text-white font-bold text-xs uppercase tracking-wider py-3.5 rounded-xl shadow-gold-sm">
           Entrar al Panel
         </button>
       </form>
@@ -715,20 +656,36 @@
   </div>
 
   <!-- =========================================================
-       PANEL DEL BARBERO (GESTIÓN DE CITAS Y ABONOS)
+       PANEL DE ADMINISTRACIÓN DEL BARBERO
        ========================================================= -->
-  <section id="barber-panel" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs overflow-y-auto p-3 sm:p-6">
-    <div class="max-w-5xl mx-auto bg-white rounded-3xl border-2 border-gold shadow-2xl p-5 sm:p-8 my-4">
-      <!-- Header Panel -->
+  <section id="barber-panel-section" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs overflow-y-auto p-3 sm:p-6">
+    <div class="max-w-5xl mx-auto my-4 bg-white rounded-3xl border-2 border-gold p-5 sm:p-8 shadow-2xl">
+      <!-- Encabezado del Panel -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-gold/25">
-        <div>
-          <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-gold-dark bg-gold-soft px-3 py-1 rounded-full border border-gold/30">
-            Administración GoldenBarber
-          </span>
-          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-obsidian mt-2">Panel del Barbero</h2>
-          <p class="text-xs sm:text-sm text-charcoal mt-0.5">Confirma abonos del 50% por Yappy, revisa horarios y libera turnos cancelados.</p>
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-full bg-white border border-gold p-1 flex items-center justify-center overflow-hidden">
+            <img
+              src="LOGO%20GOLDENBARBER%20.PNG"
+              alt="GoldenBarber"
+              class="w-full h-full object-contain"
+              onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='logo.png';}else{this.style.display='none';}"
+            />
+          </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-gold-dark block">Administración GoldenBarber</span>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-obsidian">Panel de Citas y Abonos</h2>
+          </div>
         </div>
+
         <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onclick="openSupabaseModal()"
+            id="supabase-status-btn"
+            class="px-3.5 py-2 rounded-xl border border-gold/40 bg-white hover:bg-gold-soft text-obsidian text-xs font-bold transition-colors"
+          >
+            🗄️ Supabase: Local
+          </button>
           <button
             type="button"
             onclick="changeBarberPin()"
@@ -748,28 +705,28 @@
 
       <!-- Métricas rápidas -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-5">
-        <div class="p-4 rounded-2xl bg-ivory border border-gold/25">
-          <p class="text-[11px] uppercase tracking-wider text-charcoal font-semibold">Total Reservas</p>
-          <p id="stat-total-bookings" class="font-serif text-2xl font-bold text-obsidian mt-1">0</p>
+        <div class="rounded-2xl bg-ivory border border-gold/25 p-3.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-charcoal block">Total Citas</span>
+          <span id="stat-total-bookings" class="font-serif text-2xl font-bold text-obsidian">0</span>
         </div>
-        <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-300/70">
-          <p class="text-[11px] uppercase tracking-wider text-amber-800 font-semibold">Pendiente Abono</p>
-          <p id="stat-pending-bookings" class="font-serif text-2xl font-bold text-amber-900 mt-1">0</p>
+        <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-3.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800 block">Confirmadas</span>
+          <span id="stat-confirmed-bookings" class="font-serif text-2xl font-bold text-emerald-700">0</span>
         </div>
-        <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-300/70">
-          <p class="text-[11px] uppercase tracking-wider text-emerald-800 font-semibold">Confirmadas</p>
-          <p id="stat-confirmed-bookings" class="font-serif text-2xl font-bold text-emerald-900 mt-1">0</p>
+        <div class="rounded-2xl bg-amber-50/70 border border-amber-200 p-3.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800 block">Pendientes Abono</span>
+          <span id="stat-pending-bookings" class="font-serif text-2xl font-bold text-amber-700">0</span>
         </div>
-        <div class="p-4 rounded-2xl bg-gold-soft border border-gold/35">
-          <p class="text-[11px] uppercase tracking-wider text-gold-dark font-semibold">Ingresos Estimados</p>
-          <p id="stat-total-revenue" class="font-serif text-2xl font-bold text-gold-dark mt-1">$0.00</p>
+        <div class="rounded-2xl bg-gold-soft border border-gold/35 p-3.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-gold-dark block">Recargos Extra</span>
+          <span id="stat-extra-fees" class="font-serif text-2xl font-bold text-gold-dark">$0.00</span>
         </div>
       </div>
 
       <!-- Filtros -->
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-5 bg-ivory/80 p-3.5 rounded-2xl border border-gold/25">
-        <div class="flex flex-wrap items-center gap-2">
-          <label for="barber-filter-date" class="text-xs font-bold text-obsidian">Filtrar por fecha:</label>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label for="barber-filter-date" class="text-xs font-bold text-obsidian">Filtrar fecha:</label>
           <input
             type="date"
             id="barber-filter-date"
@@ -784,15 +741,19 @@
             Ver todas
           </button>
         </div>
-        <select
-          id="barber-filter-status"
-          onchange="renderBarberBookings()"
-          class="px-3 py-1.5 rounded-xl border border-gold/35 bg-white text-xs font-semibold text-obsidian"
-        >
-          <option value="all">Todos los estados</option>
-          <option value="pending">Pendiente de abono Yappy</option>
-          <option value="confirmed">Abono confirmado</option>
-        </select>
+
+        <div class="flex items-center gap-2">
+          <label for="barber-filter-status" class="text-xs font-bold text-obsidian">Estado:</label>
+          <select
+            id="barber-filter-status"
+            onchange="renderBarberBookings()"
+            class="px-3 py-1.5 rounded-xl border border-gold/35 bg-white text-xs text-obsidian"
+          >
+            <option value="all">Todas las citas</option>
+            <option value="pending">Pendientes de abono</option>
+            <option value="confirmed">Abono confirmado</option>
+          </select>
+        </div>
       </div>
 
       <!-- Lista de citas -->
@@ -801,260 +762,523 @@
   </section>
 
   <!-- =========================================================
+       MODAL CONFIGURACIÓN SUPABASE
+       ========================================================= -->
+  <div id="supabase-modal" class="fixed inset-0 z-50 hidden bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border-2 border-gold max-w-lg w-full p-6 sm:p-8 shadow-2xl relative">
+      <button
+        type="button"
+        onclick="closeSupabaseModal()"
+        class="absolute top-4 right-4 w-8 h-8 rounded-full bg-ivory hover:bg-gold-soft text-obsidian flex items-center justify-center transition-colors"
+        aria-label="Cerrar"
+      >
+        ✕
+      </button>
+
+      <div class="mb-4">
+        <span class="text-[10px] font-bold uppercase tracking-widest text-gold-dark block">Sincronización en la Nube</span>
+        <h3 class="font-serif text-xl font-bold text-obsidian">Conectar Base de Datos Supabase</h3>
+        <p class="text-xs text-charcoal mt-1 leading-relaxed">
+          Pega aquí tu <strong>Project URL</strong> y <strong>Anon Public Key</strong> de Supabase (tabla <code class="bg-ivory px-1.5 py-0.5 rounded border border-gold/30">bookings</code>) para compartir los horarios ocupados en tiempo real entre todos los dispositivos.
+        </p>
+      </div>
+
+      <form id="supabase-config-form" class="space-y-4">
+        <div>
+          <label for="sb-url-input" class="block text-xs font-bold uppercase tracking-wider text-obsidian mb-1.5">
+            Supabase Project URL
+          </label>
+          <input
+            type="url"
+            id="sb-url-input"
+            placeholder="https://tu-proyecto.supabase.co"
+            class="w-full px-4 py-2.5 rounded-xl border border-gold/35 bg-ivory/40 focus:bg-white focus:border-gold focus:outline-none text-sm text-obsidian"
+          />
+        </div>
+
+        <div>
+          <label for="sb-key-input" class="block text-xs font-bold uppercase tracking-wider text-obsidian mb-1.5">
+            Anon / Publishable Key
+          </label>
+          <input
+            type="text"
+            id="sb-key-input"
+            placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+            class="w-full px-4 py-2.5 rounded-xl border border-gold/35 bg-ivory/40 focus:bg-white focus:border-gold focus:outline-none text-sm text-obsidian"
+          />
+        </div>
+
+        <details class="text-[11px] text-charcoal bg-ivory/70 border border-gold/25 rounded-xl p-3">
+          <summary class="font-bold text-obsidian cursor-pointer">Ver SQL para crear la tabla en Supabase (si aún no la creas)</summary>
+          <pre class="mt-2 overflow-x-auto text-[10px] bg-white p-2 rounded-lg border border-gold/20 select-all">create table if not exists public.bookings (
+  id text primary key,
+  name text not null,
+  phone text not null,
+  service text not null,
+  date text not null,
+  time text not null,
+  extra_fee numeric default 0,
+  notes text,
+  status text default 'pending',
+  created_at timestamptz default now()
+);
+alter table public.bookings enable row level security;
+create policy "public_all_bookings" on public.bookings for all using (true) with check (true);</pre>
+        </details>
+
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+          <button
+            type="submit"
+            class="flex-1 py-3 px-4 rounded-xl gold-btn text-white font-bold text-xs uppercase tracking-wider shadow-gold-sm"
+          >
+            Guardar y Conectar
+          </button>
+          <button
+            type="button"
+            onclick="resetSupabaseConfig()"
+            class="py-3 px-4 rounded-xl border border-gold/35 bg-ivory hover:bg-gold-soft text-charcoal font-semibold text-xs uppercase tracking-wider"
+          >
+            Usar Solo Local
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
        LÓGICA INTERACTIVA (CATÁLOGO, HORARIOS Y RESERVAS)
        ========================================================= -->
   <script>
+    // Si deseas dejar tus credenciales fijas para todos tus clientes en Vercel, pégalas aquí:
+    const DEFAULT_SUPABASE_URL = '';
+    const DEFAULT_SUPABASE_ANON_KEY = '';
+
+    let supabaseClient = null;
+    let cachedBookings = [];
+
+    function initSupabaseClient() {
+      const savedUrl = localStorage.getItem('goldenbarber_sb_url') || DEFAULT_SUPABASE_URL;
+      const savedKey = localStorage.getItem('goldenbarber_sb_key') || DEFAULT_SUPABASE_ANON_KEY;
+      const statusBtn = document.getElementById('supabase-status-btn');
+
+      if (savedUrl && savedKey && window.supabase && typeof window.supabase.createClient === 'function') {
+        try {
+          supabaseClient = window.supabase.createClient(savedUrl, savedKey);
+          if (statusBtn) {
+            statusBtn.textContent = '🟢 Supabase Conectado';
+            statusBtn.classList.add('border-emerald-400', 'text-emerald-800', 'bg-emerald-50');
+          }
+          return true;
+        } catch (err) {
+          console.warn('Error inicializando Supabase:', err);
+        }
+      }
+
+      supabaseClient = null;
+      if (statusBtn) {
+        statusBtn.textContent = '🗄️ Supabase: Local';
+        statusBtn.classList.remove('border-emerald-400', 'text-emerald-800', 'bg-emerald-50');
+      }
+      return false;
+    }
+
+    function openSupabaseModal() {
+      const modal = document.getElementById('supabase-modal');
+      const urlInput = document.getElementById('sb-url-input');
+      const keyInput = document.getElementById('sb-key-input');
+      if (urlInput) urlInput.value = localStorage.getItem('goldenbarber_sb_url') || DEFAULT_SUPABASE_URL;
+      if (keyInput) keyInput.value = localStorage.getItem('goldenbarber_sb_key') || DEFAULT_SUPABASE_ANON_KEY;
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeSupabaseModal() {
+      const modal = document.getElementById('supabase-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function resetSupabaseConfig() {
+      localStorage.removeItem('goldenbarber_sb_url');
+      localStorage.removeItem('goldenbarber_sb_key');
+      initSupabaseClient();
+      closeSupabaseModal();
+      await syncAllBookings();
+      await renderTimeSlots();
+      await renderBarberBookings();
+    }
+
+    async function syncAllBookings() {
+      const localList = JSON.parse(localStorage.getItem('goldenbarber_bookings') || '[]');
+      if (!supabaseClient) {
+        cachedBookings = localList;
+        return cachedBookings;
+      }
+
+      try {
+        const { data, error } = await supabaseClient
+          .from('bookings')
+          .select('*')
+          .order('created_at', { ascending: true });
+
+        if (!error && Array.isArray(data)) {
+          cachedBookings = data.map(row => ({
+            id: row.id,
+            name: row.name,
+            phone: row.phone,
+            service: row.service,
+            date: row.date,
+            time: row.time,
+            extraFee: Number(row.extra_fee ?? row.extraFee ?? 0),
+            notes: row.notes || '',
+            status: row.status || 'pending',
+            createdAt: row.created_at || row.createdAt || new Date().toISOString()
+          }));
+          localStorage.setItem('goldenbarber_bookings', JSON.stringify(cachedBookings));
+          return cachedBookings;
+        }
+      } catch (err) {
+        console.warn('No se pudo leer de Supabase, usando respaldo local:', err);
+      }
+
+      cachedBookings = localList;
+      return cachedBookings;
+    }
+
     const SERVICES = [
       {
-        id: 'solo-cejas',
+        id: 'cejas',
         name: 'Solo Cejas',
-        tag: 'EXPRESS',
+        badge: 'PERFILADO',
+        description: 'Definición, limpieza y simetría precisa con navaja para resaltar tu mirada.',
         price: 3.50,
-        description: 'Perfilado, limpieza y definición simétrica de cejas con navaja.'
+        priceLabel: '$3.50',
+        depositLabel: '$1.75 Yappy',
+        quoteOnly: false
       },
       {
-        id: 'corte-escolar',
+        id: 'escolar',
         name: 'Corte Escolar',
-        tag: 'ESTUDIANTES',
+        badge: 'CLÁSICO',
+        description: 'Corte limpio, fresco y ordenado ideal para estudiantes (no incluye cejas).',
         price: 6.00,
-        description: 'Corte clásico escolar limpio y ordenado a tijera o máquina.'
+        priceLabel: '$6.00',
+        depositLabel: '$3.00 Yappy',
+        quoteOnly: false
       },
       {
-        id: 'corte-degradado',
+        id: 'degradado',
         name: 'Corte Degradado (Incluye Cejas)',
-        tag: 'INCLUYE CEJAS',
+        badge: 'INCLUYE CEJAS',
+        description: 'Low, mid o high fade con transición impecable y perfilado de cejas incluido.',
         price: 8.00,
-        description: 'Fade / degradado limpio y preciso con acabado a navaja más perfilado de cejas.'
+        priceLabel: '$8.00',
+        depositLabel: '$4.00 Yappy',
+        quoteOnly: false
       },
       {
-        id: 'corte-degradado-pigmento',
-        name: 'Corte Degradado + Pigmento (Incluye Cejas)',
-        tag: 'INCLUYE CEJAS',
+        id: 'degradado-pigmento',
+        name: 'Corte Degradado + Pigmento',
+        badge: 'INCLUYE CEJAS',
+        description: 'Degradado de precisión con aplicación de pigmento profesional y cejas incluidas.',
         price: 9.00,
-        description: 'Degradado de precisión con aplicación de pigmento para mayor definición más cejas.'
+        priceLabel: '$9.00',
+        depositLabel: '$4.50 Yappy',
+        quoteOnly: false
       },
       {
         id: 'corte-barba',
         name: 'Corte + Barba (Incluye Cejas)',
-        tag: 'INCLUYE CEJAS',
+        badge: 'INCLUYE CEJAS',
+        description: 'Corte de precisión, arreglo y perfilado de barba más perfilado de cejas.',
         price: 10.00,
-        description: 'Corte completo a elección, arreglo y alineado de barba más perfilado de cejas.'
+        priceLabel: '$10.00',
+        depositLabel: '$5.00 Yappy',
+        quoteOnly: false
       },
       {
         id: 'corte-diseno',
         name: 'Corte + Diseño (Incluye Cejas)',
-        tag: 'INCLUYE CEJAS',
+        badge: 'INCLUYE CEJAS',
+        description: 'Corte moderno con líneas o diseño artístico personalizado más arreglo de cejas.',
         price: 10.00,
-        description: 'Corte moderno con líneas o diseño artístico personalizado más arreglo de cejas.'
+        priceLabel: '$10.00',
+        depositLabel: '$5.00 Yappy',
+        quoteOnly: false
       },
       {
         id: 'corte-barba-pigmento',
         name: 'Corte + Barba + Pigmento (Incluye Cejas)',
-        tag: 'INCLUYE CEJAS',
+        badge: 'INCLUYE CEJAS',
+        description: 'Corte completo, barba perfilada, pigmento de contorno y cejas incluidas.',
         price: 12.00,
-        description: 'Corte completo, barba perfilada, pigmento de contorno y cejas incluidas.'
+        priceLabel: '$12.00',
+        depositLabel: '$6.00 Yappy',
+        quoteOnly: false
       },
       {
-        id: 'corte-cejas-barba-diseno',
+        id: 'full-diseno',
         name: 'Corte + Cejas + Barba + Diseño',
-        tag: 'SEGÚN DISEÑO',
+        badge: 'SEGÚN DISEÑO',
+        description: 'Servicio integral personalizado (varía según la complejidad del diseño solicitado).',
         price: 12.00,
         priceLabel: '$12.00 - $15.00',
-        description: 'Servicio integral personalizado (varía de $12 a $15 según la complejidad del diseño).'
+        depositLabel: 'Cotizar $6.00–$7.50',
+        quoteOnly: true
       },
       {
-        id: 'corte-domicilio',
+        id: 'domicilio',
         name: 'Corte a Domicilio',
-        tag: 'A DOMICILIO',
+        badge: 'A DOMICILIO',
+        description: 'Atención profesional directamente en la comodidad de tu hogar u oficina (incluye cejas).',
         price: 35.00,
-        description: 'Atención profesional directamente en la comodidad de tu hogar u oficina (incluye cejas).'
+        priceLabel: '$35.00',
+        depositLabel: '$17.50 Yappy',
+        quoteOnly: false
       },
       {
-        id: 'corte-domicilio-gold',
+        id: 'domicilio-gold',
         name: 'Corte a Domicilio Gold',
-        tag: 'VIP GOLD',
+        badge: 'VIP GOLD',
+        description: 'Experiencia VIP exclusiva a domicilio con servicio completo de autor y atención prioritaria.',
         price: 95.00,
-        description: 'Experiencia VIP exclusiva a domicilio con servicio completo de autor y atención prioritaria.'
+        priceLabel: '$95.00',
+        depositLabel: '$47.50 Yappy',
+        quoteOnly: false
       }
     ];
 
     let selectedSlot = null;
     let selectedSlotExtraFee = 0;
     let selectedSlotExtraHours = 0;
-    let customHolidayOption = null;
 
-    function renderServicesCatalog() {
-      const grid = document.getElementById('services-grid');
-      if (!grid) return;
-
-      grid.innerHTML = SERVICES.map(service => {
-        const deposit = (service.price * 0.5).toFixed(2);
-        const priceDisplay = service.priceLabel ? service.priceLabel : `$${service.price.toFixed(2)}`;
-        const depositDisplay = service.priceLabel ? 'Cotizar / $6.00+' : `$${deposit} Yappy`;
-
-        return `
-          <article class="service-card rounded-3xl border border-gold/30 bg-white/75 p-6 shadow-card flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-4">
-                <span class="w-9 h-9 rounded-xl bg-gold-soft border border-gold/35 flex items-center justify-center font-serif font-bold text-gold-dark text-sm">
-                  GB
-                </span>
-                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-gold-soft text-gold-dark border border-gold/25">
-                  ${service.tag}
-                </span>
-              </div>
-
-              <h3 class="font-serif text-xl font-bold text-obsidian leading-snug">${service.name}</h3>
-              <p class="text-xs sm:text-sm text-charcoal mt-2 leading-relaxed">${service.description}</p>
-            </div>
-
-            <div class="mt-6 pt-4 border-t border-gold/20">
-              <div class="flex items-baseline justify-between">
-                <div>
-                  <span class="text-[11px] uppercase tracking-wider text-charcoal block">Precio</span>
-                  <span class="font-serif text-2xl font-bold text-obsidian">${priceDisplay}</span>
-                </div>
-                <div class="text-right">
-                  <span class="text-[11px] uppercase tracking-wider text-charcoal block">Separa con 50%</span>
-                  <span class="text-xs font-bold text-gold-dark">${depositDisplay}</span>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onclick="selectServiceAndScroll('${service.id}')"
-                class="mt-4 w-full py-2.5 px-4 rounded-xl border border-gold/45 bg-ivory hover:bg-gold hover:text-white text-obsidian text-xs font-bold uppercase tracking-wider transition-all"
-              >
-                Seleccionar Corte →
-              </button>
-            </div>
-          </article>
-        `;
-      }).join('');
-    }
-
-    function formatMinutesTo12h(totalMins) {
-      const hour24 = Math.floor(totalMins / 60);
-      const mins = totalMins % 60;
-      const period = hour24 >= 12 ? 'PM' : 'AM';
-      let hour12 = hour24 % 12;
-      if (hour12 === 0) hour12 = 12;
-      return `${String(hour12).padStart(2, '0')}:${String(mins).padStart(2, '0')} ${period}`;
+    function formatTime12h(totalMinutes) {
+      const hours24 = Math.floor(totalMinutes / 60);
+      const mins = totalMinutes % 60;
+      const period = hours24 >= 12 ? 'PM' : 'AM';
+      let hours12 = hours24 % 12;
+      if (hours12 === 0) hours12 = 12;
+      return `${hours12}:${String(mins).padStart(2, '0')} ${period}`;
     }
 
     function getScheduleConfigForDate(dateStr) {
       if (!dateStr) {
-        return { closed: false, label: 'Horario regular', openHour: 10, closeHour: 20, intervalMins: 60 };
+        return {
+          closed: false,
+          openHour: 10,
+          closeHour: 20,
+          extraEndHour: 22,
+          interval: 45,
+          isHoliday: false,
+          holidayPrice: null,
+          label: 'Horario estándar'
+        };
       }
 
       const [year, month, day] = dateStr.split('-').map(Number);
       const dateObj = new Date(year, month - 1, day);
       const dayOfWeek = dateObj.getDay(); // 0=Dom, 1=Lun, 2=Mar, 3=Mie, 4=Jue, 5=Vie, 6=Sab
 
-      // Fechas especiales de Diciembre
-      if (month === 12 && (day === 20 || day === 21)) {
-        return {
-          closed: false,
-          label: `Especial ${day} Dic: 8:00 AM – 8:00 PM (Turnos 45 min)`,
-          openHour: 8,
-          closeHour: 20,
-          intervalMins: 45
-        };
-      }
-      if (month === 12 && (day === 22 || day === 23)) {
-        return {
-          closed: false,
-          label: `Especial ${day} Dic: 5:00 AM – 8:00 PM (Turnos 45 min)`,
-          openHour: 5,
-          closeHour: 20,
-          intervalMins: 45
-        };
-      }
-      if (month === 12 && day === 24) {
-        return {
-          closed: false,
-          label: 'Especial Navidad (24 Dic): 4:00 AM – 9:00 PM (Turnos 1 hora)',
-          openHour: 4,
-          closeHour: 21,
-          intervalMins: 60
-        };
-      }
-      if (month === 12 && day >= 28 && day <= 30) {
-        return {
-          closed: false,
-          label: `Previo Año Nuevo (${day} Dic): 8:00 AM – 8:00 PM (Turnos 45 min)`,
-          openHour: 8,
-          closeHour: 20,
-          intervalMins: 45
-        };
-      }
-      if (month === 12 && day === 31) {
-        return {
-          closed: false,
-          label: 'Especial Año Nuevo (31 Dic): 8:00 AM – 9:00 PM (Turnos 1 hora)',
-          openHour: 8,
-          closeHour: 21,
-          intervalMins: 60
-        };
+      // Días especiales de diciembre
+      if (month === 12) {
+        if (day === 20 || day === 21) {
+          return {
+            closed: false,
+            openHour: 8,
+            closeHour: 20,
+            extraEndHour: 22,
+            interval: 45,
+            isHoliday: true,
+            holidayPrice: 15.00,
+            label: 'Especial Diciembre (8:00 AM – 8:00 PM • Tarifa $15.00)'
+          };
+        }
+        if (day === 22 || day === 23) {
+          return {
+            closed: false,
+            openHour: 5,
+            closeHour: 20,
+            extraEndHour: 22,
+            interval: 45,
+            isHoliday: true,
+            holidayPrice: 15.00,
+            label: 'Especial Diciembre (5:00 AM – 8:00 PM • Tarifa $15.00)'
+          };
+        }
+        if (day === 24) {
+          return {
+            closed: false,
+            openHour: 4,
+            closeHour: 21,
+            extraEndHour: 23,
+            interval: 60,
+            isHoliday: true,
+            holidayPrice: 17.00,
+            label: 'Navidad 24 Dic (4:00 AM – 9:00 PM • Turnos 1h • Tarifa $17.00)'
+          };
+        }
+        if (day >= 28 && day <= 30) {
+          return {
+            closed: false,
+            openHour: 8,
+            closeHour: 20,
+            extraEndHour: 22,
+            interval: 45,
+            isHoliday: true,
+            holidayPrice: 15.00,
+            label: 'Previo Año Nuevo (8:00 AM – 8:00 PM • Tarifa $15.00)'
+          };
+        }
+        if (day === 31) {
+          return {
+            closed: false,
+            openHour: 8,
+            closeHour: 21,
+            extraEndHour: 23,
+            interval: 60,
+            isHoliday: true,
+            holidayPrice: 17.00,
+            label: 'Año Nuevo 31 Dic (8:00 AM – 9:00 PM • Turnos 1h • Tarifa $17.00)'
+          };
+        }
       }
 
       // Horario semanal regular
       switch (dayOfWeek) {
         case 1: // Lunes
-          return { closed: true, label: 'Lunes: Cerrado (Selecciona otro día de martes a domingo)' };
+          return {
+            closed: true,
+            openHour: 0,
+            closeHour: 0,
+            extraEndHour: 0,
+            interval: 45,
+            isHoliday: false,
+            holidayPrice: null,
+            label: 'Lunes: Cerrado'
+          };
         case 2: // Martes 8am - 3pm
-          return { closed: false, label: 'Martes: 8:00 AM – 3:00 PM (Después de 3:00 PM: +$5/hora)', openHour: 8, closeHour: 15, intervalMins: 60 };
+          return {
+            closed: false,
+            openHour: 8,
+            closeHour: 15,
+            extraEndHour: 18,
+            interval: 45,
+            isHoliday: false,
+            holidayPrice: null,
+            label: 'Martes: 8:00 AM – 3:00 PM'
+          };
         case 3: // Miércoles 10am - 8pm
-          return { closed: false, label: 'Miércoles: 10:00 AM – 8:00 PM (Después de 8:00 PM: +$5/hora)', openHour: 10, closeHour: 20, intervalMins: 60 };
+          return {
+            closed: false,
+            openHour: 10,
+            closeHour: 20,
+            extraEndHour: 22,
+            interval: 45,
+            isHoliday: false,
+            holidayPrice: null,
+            label: 'Miércoles: 10:00 AM – 8:00 PM'
+          };
         case 4: // Jueves 10am - 9pm
-          return { closed: false, label: 'Jueves: 10:00 AM – 9:00 PM (Después de 9:00 PM: +$5/hora)', openHour: 10, closeHour: 21, intervalMins: 60 };
+          return {
+            closed: false,
+            openHour: 10,
+            closeHour: 21,
+            extraEndHour: 23,
+            interval: 45,
+            isHoliday: false,
+            holidayPrice: null,
+            label: 'Jueves: 10:00 AM – 9:00 PM'
+          };
         case 5: // Viernes 10am - 10pm
-          return { closed: false, label: 'Viernes: 10:00 AM – 10:00 PM (Después de 10:00 PM: +$5/hora)', openHour: 10, closeHour: 22, intervalMins: 60 };
+          return {
+            closed: false,
+            openHour: 10,
+            closeHour: 22,
+            extraEndHour: 24,
+            interval: 45,
+            isHoliday: false,
+            holidayPrice: null,
+            label: 'Viernes: 10:00 AM – 10:00 PM'
+          };
         case 6: // Sábado 8am - 9pm
-          return { closed: false, label: 'Sábado: 8:00 AM – 9:00 PM (Después de 9:00 PM: +$5/hora)', openHour: 8, closeHour: 21, intervalMins: 60 };
+          return {
+            closed: false,
+            openHour: 8,
+            closeHour: 21,
+            extraEndHour: 23,
+            interval: 45,
+            isHoliday: false,
+            holidayPrice: null,
+            label: 'Sábado: 8:00 AM – 9:00 PM'
+          };
         case 0: // Domingo 11am - 5pm
         default:
-          return { closed: false, label: 'Domingo: 11:00 AM – 5:00 PM (Después de 5:00 PM: +$5/hora)', openHour: 11, closeHour: 17, intervalMins: 60 };
+          return {
+            closed: false,
+            openHour: 11,
+            closeHour: 17,
+            extraEndHour: 20,
+            interval: 45,
+            isHoliday: false,
+            holidayPrice: null,
+            label: 'Domingo: 11:00 AM – 5:00 PM'
+          };
       }
     }
 
-    function getBookedSlots(dateStr) {
-      try {
-        const stored = JSON.parse(localStorage.getItem('goldenbarber_bookings') || '[]');
-        return stored.filter(b => b.date === dateStr).map(b => b.time);
-      } catch (err) {
-        return [];
-      }
+    async function getBookedSlots(dateStr) {
+      const all = await syncAllBookings();
+      return all.filter(b => b.date === dateStr).map(b => b.time);
     }
 
-    function saveBooking(booking) {
+    async function saveBooking(booking) {
+      const record = {
+        id: 'gb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        status: 'pending',
+        ...booking
+      };
+
       try {
         const stored = JSON.parse(localStorage.getItem('goldenbarber_bookings') || '[]');
-        stored.push({
-          id: 'gb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          status: 'pending',
-          ...booking
-        });
+        stored.push(record);
         localStorage.setItem('goldenbarber_bookings', JSON.stringify(stored));
+        cachedBookings = stored;
       } catch (err) {
         console.warn('No se pudo guardar localmente:', err);
+      }
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('bookings').insert([{
+            id: record.id,
+            name: record.name,
+            phone: record.phone,
+            service: record.service,
+            date: record.date,
+            time: record.time,
+            extra_fee: Number(record.extraFee || 0),
+            notes: record.notes || '',
+            status: record.status,
+            created_at: record.createdAt || new Date().toISOString()
+          }]);
+        } catch (err) {
+          console.warn('Error guardando en Supabase:', err);
+        }
       }
     }
 
     function getBarberPin() {
-      return localStorage.getItem('goldenbarber_barber_pin') || '1234';
+      return localStorage.getItem('goldenbarber_pin') || '1234';
     }
 
-    function openBarberPinModal() {
+    function openBarberAccess() {
       const modal = document.getElementById('barber-pin-modal');
       const input = document.getElementById('barber-pin-input');
       const err = document.getElementById('barber-pin-error');
       if (err) err.classList.add('hidden');
-      if (input) input.value = '';
-      if (modal) {
-        modal.classList.remove('hidden');
-        setTimeout(() => input && input.focus(), 50);
+      if (input) {
+        input.value = '';
+        setTimeout(() => input.focus(), 50);
       }
+      if (modal) modal.classList.remove('hidden');
     }
 
     function closeBarberPinModal() {
@@ -1064,46 +1288,66 @@
 
     function openBarberPanel() {
       closeBarberPinModal();
-      const panel = document.getElementById('barber-panel');
-      if (panel) {
-        panel.classList.remove('hidden');
-        renderBarberBookings();
-      }
+      const panel = document.getElementById('barber-panel-section');
+      if (panel) panel.classList.remove('hidden');
+      renderBarberBookings();
     }
 
     function closeBarberPanel() {
-      const panel = document.getElementById('barber-panel');
+      const panel = document.getElementById('barber-panel-section');
       if (panel) panel.classList.add('hidden');
     }
 
     function changeBarberPin() {
-      const modal = document.getElementById('barber-pin-modal');
-      if (!modal) return;
-      const newPin = window.prompt('Escribe el nuevo PIN numérico (4 a 8 dígitos):');
-      if (newPin && /^\d{4,8}$/.test(newPin.trim())) {
-        localStorage.setItem('goldenbarber_barber_pin', newPin.trim());
-        renderBarberBookings();
+      const newPin = prompt('Ingresa el nuevo PIN numérico (4 a 8 dígitos):');
+      if (!newPin) return;
+      const clean = newPin.trim();
+      if (!/^\d{4,8}$/.test(clean)) {
+        alert('El PIN debe tener entre 4 y 8 números.');
+        return;
       }
+      localStorage.setItem('goldenbarber_pin', clean);
+      alert('PIN del barbero actualizado correctamente.');
     }
 
-    function toggleBookingStatus(bookingId) {
+    async function toggleBookingStatus(bookingId) {
       const stored = JSON.parse(localStorage.getItem('goldenbarber_bookings') || '[]');
+      let nextStatus = 'confirmed';
       const updated = stored.map(b => {
         if ((b.id || b.createdAt) === bookingId) {
-          return { ...b, status: b.status === 'confirmed' ? 'pending' : 'confirmed' };
+          nextStatus = b.status === 'confirmed' ? 'pending' : 'confirmed';
+          return { ...b, status: nextStatus };
         }
         return b;
       });
       localStorage.setItem('goldenbarber_bookings', JSON.stringify(updated));
-      renderBarberBookings();
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('bookings').update({ status: nextStatus }).eq('id', bookingId);
+        } catch (err) {
+          console.warn('Error actualizando estado en Supabase:', err);
+        }
+      }
+
+      await renderBarberBookings();
     }
 
-    function deleteBooking(bookingId) {
+    async function deleteBooking(bookingId) {
       const stored = JSON.parse(localStorage.getItem('goldenbarber_bookings') || '[]');
       const updated = stored.filter(b => (b.id || b.createdAt) !== bookingId);
       localStorage.setItem('goldenbarber_bookings', JSON.stringify(updated));
-      renderBarberBookings();
-      renderTimeSlots();
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('bookings').delete().eq('id', bookingId);
+        } catch (err) {
+          console.warn('Error eliminando cita en Supabase:', err);
+        }
+      }
+
+      await renderBarberBookings();
+      await renderTimeSlots();
     }
 
     function clearBarberDateFilter() {
@@ -1112,97 +1356,152 @@
       renderBarberBookings();
     }
 
-    function renderBarberBookings() {
+    async function renderBarberBookings() {
       const listEl = document.getElementById('barber-bookings-list');
       if (!listEl) return;
 
-      const allBookings = JSON.parse(localStorage.getItem('goldenbarber_bookings') || '[]');
+      const allBookings = await syncAllBookings();
       const dateFilter = document.getElementById('barber-filter-date')?.value || '';
       const statusFilter = document.getElementById('barber-filter-status')?.value || 'all';
 
-      // Actualizar métricas
-      const totalCount = allBookings.length;
+      // Actualizar métricas globales
       const confirmedCount = allBookings.filter(b => b.status === 'confirmed').length;
-      const pendingCount = totalCount - confirmedCount;
-      const totalRevenue = allBookings.reduce((acc, b) => {
-        const match = String(b.service || '').match(/\$([\d.]+)/);
-        const base = match ? parseFloat(match[1]) : 0;
-        return acc + base + (Number(b.extraFee) || 0);
-      }, 0);
+      const pendingCount = allBookings.filter(b => b.status !== 'confirmed').length;
+      const totalExtraFees = allBookings.reduce((acc, b) => acc + (Number(b.extraFee) || 0), 0);
 
-      document.getElementById('stat-total-bookings').textContent = totalCount;
-      document.getElementById('stat-pending-bookings').textContent = pendingCount;
-      document.getElementById('stat-confirmed-bookings').textContent = confirmedCount;
-      document.getElementById('stat-total-revenue').textContent = `$${totalRevenue.toFixed(2)}`;
+      const statTotal = document.getElementById('stat-total-bookings');
+      const statConf = document.getElementById('stat-confirmed-bookings');
+      const statPend = document.getElementById('stat-pending-bookings');
+      const statExtra = document.getElementById('stat-extra-fees');
 
+      if (statTotal) statTotal.textContent = allBookings.length;
+      if (statConf) statConf.textContent = confirmedCount;
+      if (statPend) statPend.textContent = pendingCount;
+      if (statExtra) statExtra.textContent = `$${totalExtraFees.toFixed(2)}`;
+
+      // Filtrar y ordenar
       const filtered = allBookings
-        .filter(b => !dateFilter || b.date === dateFilter)
+        .filter(b => (!dateFilter || b.date === dateFilter))
         .filter(b => {
-          const st = b.status || 'pending';
-          return statusFilter === 'all' || st === statusFilter;
+          if (statusFilter === 'confirmed') return b.status === 'confirmed';
+          if (statusFilter === 'pending') return b.status !== 'confirmed';
+          return true;
         })
         .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
 
       if (filtered.length === 0) {
         listEl.innerHTML = `
-          <div class="p-8 rounded-2xl border border-gold/25 bg-ivory/60 text-center">
-            <p class="font-serif text-lg font-bold text-obsidian">No hay citas registradas con este filtro</p>
-            <p class="text-xs text-charcoal mt-1">Cuando un cliente agende una cita aparecerá aquí para que confirmes su abono Yappy.</p>
+          <div class="text-center py-10 px-4 rounded-2xl bg-ivory/60 border border-gold/25">
+            <p class="font-serif text-lg font-bold text-obsidian">No hay citas registradas en este filtro</p>
+            <p class="text-xs text-charcoal mt-1">Cuando un cliente agende su cita en la web aparecerá aquí automáticamente.</p>
           </div>
         `;
         return;
       }
 
       listEl.innerHTML = filtered.map(b => {
-        const id = b.id || b.createdAt;
+        const recordId = b.id || b.createdAt;
         const isConfirmed = b.status === 'confirmed';
-        const extraTag = Number(b.extraFee) > 0
-          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">+$${b.extraFee} fuera de cierre</span>`
-          : '';
+        const extraFee = Number(b.extraFee) || 0;
         const cleanPhone = String(b.phone || '').replace(/\D/g, '');
         const waPhone = cleanPhone.startsWith('507') ? cleanPhone : `507${cleanPhone}`;
-        const waText = encodeURIComponent(`Hola ${b.name}, te escribimos de GoldenBarber para confirmar tu cita del ${b.date} a las ${b.time} (${b.service}).`);
+        const waMsg = encodeURIComponent(
+          `Hola ${b.name}, te saludamos de GoldenBarber. Confirmamos tu cita para el ${b.date} a las ${b.time} (${b.service}). ¡Te esperamos!`
+        );
 
         return `
-          <div class="p-4 sm:p-5 rounded-2xl border ${isConfirmed ? 'border-emerald-300 bg-emerald-50/40' : 'border-gold/35 bg-white'} flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-2xs">
+          <div class="rounded-2xl border ${isConfirmed ? 'border-emerald-300 bg-emerald-50/35' : 'border-gold/35 bg-white'} p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-2xs">
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="font-serif text-lg font-bold text-obsidian">${b.name}</span>
-                <span class="text-xs font-semibold text-charcoal">(${b.phone})</span>
-                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${isConfirmed ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-900 border border-amber-300'}">
+                <span class="font-serif text-base font-bold text-obsidian">${b.name}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                  isConfirmed ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-800 border border-amber-300'
+                }">
                   ${isConfirmed ? '✓ Abono Confirmado' : '⏳ Pendiente Abono'}
                 </span>
-                ${extraTag}
+                ${extraFee > 0 ? `<span class="px-2 py-0.5 rounded-full bg-gold-soft border border-gold/40 text-gold-dark text-[10px] font-bold">+$${extraFee} Hora Extra</span>` : ''}
               </div>
-              <p class="text-xs sm:text-sm font-semibold text-gold-dark">
-                📅 ${b.date} · 🕒 ${b.time} — <span class="text-obsidian">${b.service}</span>
+              <p class="text-xs text-charcoal">
+                <strong class="text-obsidian">Fecha:</strong> ${b.date} · <strong class="text-obsidian">Hora:</strong> ${b.time} · <strong class="text-obsidian">Tel:</strong> ${b.phone}
               </p>
-              ${b.notes ? `<p class="text-xs text-charcoal italic">Nota: "${b.notes}"</p>` : ''}
+              <p class="text-xs text-gold-dark font-semibold">${b.service}</p>
+              ${b.notes ? `<p class="text-[11px] text-charcoal italic">Nota: "${b.notes}"</p>` : ''}
             </div>
 
             <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onclick="toggleBookingStatus('${recordId}')"
+                class="px-3 py-2 rounded-xl text-xs font-bold transition-colors ${
+                  isConfirmed
+                    ? 'border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900'
+                    : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                }"
+              >
+                ${isConfirmed ? 'Marcar Pendiente' : 'Confirmar Abono'}
+              </button>
               <a
-                href="https://wa.me/${waPhone}?text=${waText}"
+                href="https://wa.me/${waPhone}?text=${waMsg}"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
+                class="px-3 py-2 rounded-xl border border-gold/40 bg-ivory hover:bg-gold-soft text-obsidian text-xs font-bold"
               >
                 WhatsApp
               </a>
               <button
                 type="button"
-                onclick="toggleBookingStatus('${id}')"
-                class="px-3 py-2 rounded-xl border border-gold/45 bg-gold-soft hover:bg-gold/20 text-gold-dark text-xs font-bold transition-colors"
+                onclick="deleteBooking('${recordId}')"
+                class="px-3 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold"
+                title="Eliminar cita y liberar hora"
               >
-                ${isConfirmed ? 'Marcar Pendiente' : 'Confirmar Abono'}
+                Liberar
               </button>
-              <button
-                type="button"
-                onclick="deleteBooking('${id}')"
-                class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition-colors"
-              >
-                Liberar Cupo
-              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderServicesCatalog() {
+      const grid = document.getElementById('services-grid');
+      if (!grid) return;
+
+      grid.innerHTML = SERVICES.map(service => {
+        const actionBtn = service.quoteOnly
+          ? `<a href="https://wa.me/50764409966?text=${encodeURIComponent('Hola GoldenBarber, me gustaría cotizar el servicio: ' + service.name)}" target="_blank" rel="noopener noreferrer" class="w-full block text-center py-2.5 px-4 rounded-xl border border-gold/45 bg-white/85 hover:bg-gold-soft text-obsidian text-[11px] font-bold uppercase tracking-wider transition-colors">Cotizar en WhatsApp →</a>`
+          : `<button type="button" onclick="chooseService('${service.id}')" class="w-full py-2.5 px-4 rounded-xl border border-gold/45 bg-white/85 hover:bg-gold hover:text-white text-obsidian text-[11px] font-bold uppercase tracking-wider transition-colors">Seleccionar →</button>`;
+
+        return `
+          <div class="rounded-3xl border border-gold/35 bg-white/75 backdrop-blur-xs p-5 flex flex-col justify-between shadow-xs hover:shadow-gold-sm transition-all">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="w-8 h-8 rounded-xl bg-gold-soft border border-gold/35 text-gold-dark text-xs font-bold flex items-center justify-center">
+                  GB
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full bg-gold-soft text-gold-dark text-[10px] font-bold uppercase tracking-wider">
+                  ${service.badge}
+                </span>
+              </div>
+              <h3 class="font-serif text-lg font-bold text-obsidian leading-snug mb-2">
+                ${service.name}
+              </h3>
+              <p class="text-xs text-charcoal leading-relaxed mb-5">
+                ${service.description}
+              </p>
+            </div>
+
+            <div>
+              <div class="flex items-end justify-between pt-3 border-t border-gold/20 mb-3.5">
+                <div>
+                  <span class="text-[10px] uppercase tracking-wider text-charcoal block">Precio</span>
+                  <span class="font-serif text-xl font-bold text-obsidian">${service.priceLabel}</span>
+                </div>
+                <div class="text-right">
+                  <span class="text-[10px] uppercase tracking-wider text-charcoal block">Abono 50%</span>
+                  <span class="text-xs font-bold text-gold-dark">${service.depositLabel}</span>
+                </div>
+              </div>
+              ${actionBtn}
             </div>
           </div>
         `;
@@ -1212,61 +1511,34 @@
     function populateServiceDropdown() {
       const select = document.getElementById('service-select');
       if (!select) return;
-
-      const optionsHTML = SERVICES.map(s =>
-        `<option value="${s.id}" data-price="${s.price}">${s.name} — ${s.priceLabel ? s.priceLabel : '$' + s.price.toFixed(2)}</option>`
-      ).join('');
-
-      select.innerHTML = optionsHTML + (customHolidayOption
-        ? `<option value="holiday-custom" data-price="${customHolidayOption.price}">${customHolidayOption.label} — $${customHolidayOption.price.toFixed(2)}</option>`
-        : '');
+      select.innerHTML = SERVICES.map(s => `
+        <option value="${s.id}">${s.name} — ${s.priceLabel}</option>
+      `).join('');
     }
 
-    function selectServiceAndScroll(serviceId) {
-      customHolidayOption = null;
-      populateServiceDropdown();
+    function chooseService(serviceId) {
       const select = document.getElementById('service-select');
       if (select) {
         select.value = serviceId;
+        updateSummary();
       }
-      updateSummary();
-      const reservarEl = document.getElementById('reservar');
-      if (reservarEl) reservarEl.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('reservar')?.scrollIntoView({ behavior: 'smooth' });
     }
 
-    function selectHolidayPackage(label, price, suggestedDate) {
-      customHolidayOption = { label, price };
-      populateServiceDropdown();
-      const select = document.getElementById('service-select');
-      if (select) select.value = 'holiday-custom';
-
+    function selectHolidayDate(dateStr) {
       const dateInput = document.getElementById('booking-date');
-      if (dateInput && suggestedDate) {
-        dateInput.value = suggestedDate;
+      if (dateInput) {
+        dateInput.value = dateStr;
+        selectedSlot = null;
+        selectedSlotExtraFee = 0;
+        selectedSlotExtraHours = 0;
+        renderTimeSlots();
+        updateSummary();
       }
-
-      renderTimeSlots();
-      updateSummary();
-      const reservarEl = document.getElementById('reservar');
-      if (reservarEl) reservarEl.scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('reservar')?.scrollIntoView({ behavior: 'smooth' });
     }
 
-    function setDefaultDate() {
-      const dateInput = document.getElementById('booking-date');
-      if (!dateInput) return;
-
-      const today = new Date();
-      const yyyy = today.getFullYear();
-      const mm = String(today.getMonth() + 1).padStart(2, '0');
-      const dd = String(today.getDate()).padStart(2, '0');
-      const todayStr = `${yyyy}-${mm}-${dd}`;
-      dateInput.min = todayStr;
-      if (!dateInput.value) {
-        dateInput.value = todayStr;
-      }
-    }
-
-    function renderTimeSlots() {
+    async function renderTimeSlots() {
       const container = document.getElementById('time-slots-grid');
       const dateInput = document.getElementById('booking-date');
       const dayInfoEl = document.getElementById('schedule-day-info');
@@ -1293,26 +1565,26 @@
         return;
       }
 
-      const booked = getBookedSlots(dateStr);
+      const booked = await getBookedSlots(dateStr);
       const startMins = schedule.openHour * 60;
       const closeMins = schedule.closeHour * 60;
-      // Permitir hasta 3 horas extra después de la hora de cierre (tope 11:00 PM) con +$5 por cada hora
-      const extendedEndMins = Math.min(closeMins + 180, 23 * 60);
+      const extraEndMins = schedule.extraEndHour * 60;
       const slots = [];
 
-      for (let m = startMins; m <= extendedEndMins; m += schedule.intervalMins) {
-        const timeLabel = formatMinutesTo12h(m);
-        // Almuerzo de 12:00 PM (720) a 1:00 PM (780) marcado como Ocupado en rojo
-        const isLunch = m >= 720 && m < 780;
-        const isBooked = booked.includes(timeLabel);
-        const isAfterClose = m >= closeMins;
-        const extraHours = isAfterClose ? Math.floor((m - closeMins) / 60) + 1 : 0;
+      for (let m = startMins; m <= extraEndMins; m += schedule.interval) {
+        const label = formatTime12h(m);
+        // Bloqueo fijo de almuerzo: 12:00 PM a 1:00 PM (720 <= m < 780)
+        const isLunch = m >= 12 * 60 && m < 13 * 60;
+        const isAlreadyBooked = booked.includes(label);
+        const isAfterClose = m > closeMins;
+        const extraHours = isAfterClose ? Math.ceil((m - closeMins) / 60) : 0;
         const extraFee = extraHours * 5;
 
         slots.push({
-          timeLabel,
+          minutes: m,
+          label,
           isLunch,
-          isBooked,
+          isAlreadyBooked,
           isAfterClose,
           extraHours,
           extraFee
@@ -1320,148 +1592,242 @@
       }
 
       container.innerHTML = slots.map(slot => {
-        if (slot.isLunch || slot.isBooked) {
+        if (slot.isLunch) {
           return `
-            <button type="button" disabled class="slot-btn booked py-2.5 px-2 rounded-xl border text-xs flex flex-col items-center justify-center leading-tight">
-              <span>${slot.timeLabel}</span>
-              <span class="text-[10px] font-bold uppercase tracking-wider text-red-600 mt-0.5">Ocupado</span>
+            <button
+              type="button"
+              disabled
+              class="py-2.5 px-2 rounded-xl border border-red-300 bg-red-100/95 text-red-700 text-xs font-bold cursor-not-allowed flex flex-col items-center justify-center"
+            >
+              <span>${slot.label}</span>
+              <span class="text-[10px] uppercase tracking-wider font-extrabold text-red-600 mt-0.5">Ocupado</span>
             </button>
           `;
         }
 
-        if (slot.isAfterClose) {
+        if (slot.isAlreadyBooked) {
           return `
             <button
               type="button"
-              onclick="selectTimeSlot(this, '${slot.timeLabel}', ${slot.extraFee}, ${slot.extraHours})"
-              class="slot-btn after-hours py-2.5 px-2 rounded-xl border hover:border-gold hover:bg-gold-soft text-xs font-medium transition-all flex flex-col items-center justify-center leading-tight"
+              disabled
+              class="py-2.5 px-2 rounded-xl border border-gray-300 bg-gray-100 text-gray-500 text-xs font-semibold cursor-not-allowed flex flex-col items-center justify-center"
             >
-              <span>${slot.timeLabel}</span>
-              <span class="text-[10px] font-bold text-gold-dark mt-0.5">+$${slot.extraFee} (${slot.extraHours}h extra)</span>
+              <span>${slot.label}</span>
+              <span class="text-[10px] uppercase tracking-wider mt-0.5">Reservado</span>
             </button>
           `;
         }
+
+        const extraTag = slot.isAfterClose
+          ? `<span class="text-[10px] font-bold text-amber-700 mt-0.5">+$${slot.extraFee} (${slot.extraHours}h extra)</span>`
+          : `<span class="text-[10px] text-emerald-700 mt-0.5">Disponible</span>`;
 
         return `
           <button
             type="button"
-            onclick="selectTimeSlot(this, '${slot.timeLabel}', 0, 0)"
-            class="slot-btn py-2.5 px-2 rounded-xl border border-gold/35 bg-white hover:border-gold hover:bg-gold-soft text-obsidian text-xs font-medium transition-all"
+            data-slot="${slot.label}"
+            data-extra-fee="${slot.extraFee}"
+            data-extra-hours="${slot.extraHours}"
+            onclick="selectTimeSlot(this)"
+            class="slot-btn py-2.5 px-2 rounded-xl border border-gold/40 bg-white/85 hover:bg-gold-soft text-obsidian text-xs font-bold transition-all flex flex-col items-center justify-center"
           >
-            ${slot.timeLabel}
+            <span>${slot.label}</span>
+            ${extraTag}
           </button>
         `;
       }).join('');
     }
 
-    function selectTimeSlot(btnEl, slot, extraFee = 0, extraHours = 0) {
-      document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
-      btnEl.classList.add('selected');
-      selectedSlot = slot;
-      selectedSlotExtraFee = extraFee;
-      selectedSlotExtraHours = extraHours;
-      const errEl = document.getElementById('slot-error');
-      if (errEl) errEl.classList.add('hidden');
+    function selectTimeSlot(btnEl) {
+      document.querySelectorAll('.slot-btn').forEach(b => {
+        b.classList.remove('bg-gold', 'text-white', 'border-gold', 'shadow-gold-sm');
+        b.classList.add('bg-white/85', 'text-obsidian');
+      });
+
+      btnEl.classList.remove('bg-white/85', 'text-obsidian');
+      btnEl.classList.add('bg-gold', 'text-white', 'border-gold', 'shadow-gold-sm');
+
+      selectedSlot = btnEl.dataset.slot;
+      selectedSlotExtraFee = Number(btnEl.dataset.extraFee || 0);
+      selectedSlotExtraHours = Number(btnEl.dataset.extraHours || 0);
       updateSummary();
     }
 
     function updateSummary() {
-      const select = document.getElementById('service-select');
-      const dateInput = document.getElementById('booking-date');
-      if (!select || !dateInput) return;
+      const serviceId = document.getElementById('service-select')?.value;
+      const dateStr = document.getElementById('booking-date')?.value;
+      const service = SERVICES.find(s => s.id === serviceId) || SERVICES[2];
+      const schedule = getScheduleConfigForDate(dateStr);
 
-      const selectedOpt = select.options[select.selectedIndex];
-      const basePrice = selectedOpt ? parseFloat(selectedOpt.getAttribute('data-price') || '0') : 0;
-      const totalPrice = basePrice + selectedSlotExtraFee;
-      const deposit = (totalPrice * 0.5).toFixed(2);
+      const holidayBadge = document.getElementById('holiday-badge');
+      const summaryService = document.getElementById('summary-service');
+      const summaryDatetime = document.getElementById('summary-datetime');
+      const summaryExtraRow = document.getElementById('summary-extra-row');
+      const summaryExtra = document.getElementById('summary-extra');
+      const summaryTotal = document.getElementById('summary-total');
+      const summaryDeposit = document.getElementById('summary-deposit');
 
-      const serviceLabel = selectedOpt ? selectedOpt.text.split('—')[0].trim() : '—';
-      document.getElementById('summary-service').textContent = serviceLabel;
-      document.getElementById('summary-date').textContent = dateInput.value || '—';
-      document.getElementById('summary-time').textContent = selectedSlot
-        ? (selectedSlotExtraFee > 0 ? `${selectedSlot} (+$${selectedSlotExtraFee} cierre)` : selectedSlot)
-        : 'Por elegir';
+      let basePrice = service.price;
+      let serviceLabel = service.name;
 
-      const surchargeRow = document.getElementById('summary-surcharge-row');
-      const surchargeLabel = document.getElementById('summary-surcharge-label');
-      const surchargeAmount = document.getElementById('summary-surcharge-amount');
-      if (surchargeRow && surchargeLabel && surchargeAmount) {
+      if (schedule.isHoliday && schedule.holidayPrice !== null && service.id !== 'domicilio' && service.id !== 'domicilio-gold') {
+        basePrice = schedule.holidayPrice;
+        serviceLabel = `${service.name} (Tarifa Festiva)`;
+        if (holidayBadge) holidayBadge.classList.remove('hidden');
+      } else {
+        if (holidayBadge) holidayBadge.classList.add('hidden');
+      }
+
+      const finalTotal = basePrice + selectedSlotExtraFee;
+      const depositAmount = finalTotal / 2;
+
+      if (summaryService) summaryService.textContent = serviceLabel;
+      if (summaryDatetime) {
+        summaryDatetime.textContent = dateStr
+          ? `${dateStr}${selectedSlot ? ' • ' + selectedSlot : ' (Elige una hora)'}`
+          : '—';
+      }
+
+      if (summaryExtraRow && summaryExtra) {
         if (selectedSlotExtraFee > 0) {
-          surchargeRow.classList.remove('hidden');
-          surchargeLabel.textContent = `Recargo fuera de cierre (${selectedSlotExtraHours}h × $5):`;
-          surchargeAmount.textContent = `+$${selectedSlotExtraFee.toFixed(2)}`;
+          summaryExtraRow.classList.remove('hidden');
+          summaryExtraRow.classList.add('flex');
+          summaryExtra.textContent = `+$${selectedSlotExtraFee.toFixed(2)} (${selectedSlotExtraHours}h)`;
         } else {
-          surchargeRow.classList.add('hidden');
+          summaryExtraRow.classList.add('hidden');
+          summaryExtraRow.classList.remove('flex');
         }
       }
 
-      document.getElementById('summary-total').textContent = `$${totalPrice.toFixed(2)}`;
-      document.getElementById('summary-deposit').textContent = `$${deposit}`;
+      if (summaryTotal) summaryTotal.textContent = `$${finalTotal.toFixed(2)}`;
+      if (summaryDeposit) summaryDeposit.textContent = `$${depositAmount.toFixed(2)}`;
     }
 
     function copyYappyNumber() {
-      const yappyNum = '6440-9966';
-      const feedback = document.getElementById('copy-feedback');
+      const btn = document.getElementById('copy-yappy-btn');
       const tempInput = document.createElement('input');
-      tempInput.value = yappyNum;
+      tempInput.value = '6440-9966';
       document.body.appendChild(tempInput);
       tempInput.select();
-      try {
-        document.execCommand('copy');
-        if (feedback) {
-          feedback.classList.remove('hidden');
-          setTimeout(() => feedback.classList.add('hidden'), 3000);
-        }
-      } catch (e) {
-        console.warn('No se pudo copiar:', e);
-      }
+      document.execCommand('copy');
       document.body.removeChild(tempInput);
+
+      if (btn) {
+        const original = btn.textContent;
+        btn.textContent = '¡Copiado!';
+        setTimeout(() => {
+          btn.textContent = original;
+        }, 2000);
+      }
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    function setDefaultDate() {
+      const dateInput = document.getElementById('booking-date');
+      if (!dateInput) return;
+      const today = new Date();
+      // Si hoy es lunes, sugerimos mañana martes por defecto
+      if (today.getDay() === 1) {
+        today.setDate(today.getDate() + 1);
+      }
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      const formatted = `${yyyy}-${mm}-${dd}`;
+      dateInput.min = formatted;
+      dateInput.value = formatted;
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      initSupabaseClient();
       renderServicesCatalog();
       populateServiceDropdown();
       setDefaultDate();
-      renderTimeSlots();
+      await renderTimeSlots();
       updateSummary();
+
+      const sbForm = document.getElementById('supabase-config-form');
+      if (sbForm) {
+        sbForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const urlVal = document.getElementById('sb-url-input')?.value.trim() || '';
+          const keyVal = document.getElementById('sb-key-input')?.value.trim() || '';
+          if (urlVal && keyVal) {
+            localStorage.setItem('goldenbarber_sb_url', urlVal);
+            localStorage.setItem('goldenbarber_sb_key', keyVal);
+          } else {
+            localStorage.removeItem('goldenbarber_sb_url');
+            localStorage.removeItem('goldenbarber_sb_key');
+          }
+          initSupabaseClient();
+          closeSupabaseModal();
+          await renderTimeSlots();
+          await renderBarberBookings();
+        });
+      }
 
       const pinForm = document.getElementById('barber-pin-form');
       if (pinForm) {
         pinForm.addEventListener('submit', (e) => {
           e.preventDefault();
-          const input = document.getElementById('barber-pin-input');
-          const err = document.getElementById('barber-pin-error');
-          if (input && input.value.trim() === getBarberPin()) {
+          const entered = document.getElementById('barber-pin-input')?.value.trim() || '';
+          const errEl = document.getElementById('barber-pin-error');
+          if (entered === getBarberPin()) {
+            if (errEl) errEl.classList.add('hidden');
             openBarberPanel();
-          } else if (err) {
-            err.classList.remove('hidden');
+          } else if (errEl) {
+            errEl.classList.remove('hidden');
           }
         });
       }
 
+      const serviceSelect = document.getElementById('service-select');
+      const dateInput = document.getElementById('booking-date');
       const form = document.getElementById('booking-form');
+
+      if (serviceSelect) {
+        serviceSelect.addEventListener('change', updateSummary);
+      }
+
+      if (dateInput) {
+        dateInput.addEventListener('change', async () => {
+          await renderTimeSlots();
+          updateSummary();
+        });
+      }
+
       if (form) {
-        form.addEventListener('submit', (e) => {
+        form.addEventListener('submit', async (e) => {
           e.preventDefault();
+          const date = dateInput.value;
+          const schedule = getScheduleConfigForDate(date);
+
+          if (schedule.closed) {
+            const confBox = document.getElementById('booking-confirmation');
+            if (confBox) {
+              confBox.className = 'mt-5 p-4 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-800';
+              confBox.textContent = 'Los lunes permanecemos cerrados. Selecciona otro día para continuar.';
+            }
+            return;
+          }
+
           if (!selectedSlot) {
-            const errEl = document.getElementById('slot-error');
-            if (errEl) errEl.classList.remove('hidden');
+            const confBox = document.getElementById('booking-confirmation');
+            if (confBox) {
+              confBox.className = 'mt-5 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900';
+              confBox.textContent = 'Por favor selecciona un horario disponible antes de confirmar tu reserva.';
+            }
             return;
           }
 
           const name = document.getElementById('client-name').value.trim();
           const phone = document.getElementById('client-phone').value.trim();
-          const select = document.getElementById('service-select');
-          const selectedOpt = select.options[select.selectedIndex];
-          const serviceText = selectedOpt ? selectedOpt.text : '';
-          const basePrice = parseFloat(selectedOpt?.getAttribute('data-price') || '0');
-          const price = basePrice + selectedSlotExtraFee;
-          const deposit = (price * 0.5).toFixed(2);
-          const date = document.getElementById('booking-date').value;
+          const serviceText = document.getElementById('summary-service').textContent;
+          const totalText = document.getElementById('summary-total').textContent;
+          const depositText = document.getElementById('summary-deposit').textContent;
           const notes = document.getElementById('client-notes').value.trim();
           const extraNote = selectedSlotExtraFee > 0 ? ` (Incluye +$${selectedSlotExtraFee} por ${selectedSlotExtraHours}h después de cierre)` : '';
 
-          saveBooking({
+          await saveBooking({
             name,
             phone,
             service: serviceText,
@@ -1473,21 +1839,24 @@
           });
 
           const confBox = document.getElementById('booking-confirmation');
-          const confDetails = document.getElementById('confirmation-details');
-          const waLink = document.getElementById('whatsapp-confirm-link');
-
-          if (confBox && confDetails && waLink) {
-            confDetails.innerHTML = `
-              <strong>${name}</strong>, apartamos tu horario el <strong>${date}</strong> a las <strong>${selectedSlot}</strong> para <strong>${serviceText}</strong>${extraNote}.
-              Envía tu abono de <strong>$${deposit}</strong> por Yappy al <strong>6440-9966</strong> para confirmar el cupo.
-            `;
-            const waMessage = `Hola GoldenBarber, reservé una cita:\n• Cliente: ${name} (${phone})\n• Servicio: ${serviceText}\n• Fecha: ${date} · Hora: ${selectedSlot}${extraNote}\n• Total: $${price.toFixed(2)} | Abono Yappy (50%): $${deposit} al 6440-9966${notes ? '\n• Nota: ' + notes : ''}`;
-            waLink.href = `https://wa.me/50764409966?text=${encodeURIComponent(waMessage)}`;
-            confBox.classList.remove('hidden');
-            confBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          if (confBox) {
+            confBox.className = 'mt-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900';
+            confBox.innerHTML = `<strong>¡Cita reservada para ${name}!</strong> Tu espacio del <strong>${date}</strong> a las <strong>${selectedSlot}</strong> quedó bloqueado. Envía tu abono de <strong>${depositText}</strong> al Yappy <strong>6440-9966</strong>.`;
           }
 
-          renderTimeSlots();
+          const msg = encodeURIComponent(
+            `Hola GoldenBarber, quiero confirmar mi reserva:\n` +
+            `• Cliente: ${name}\n` +
+            `• Teléfono: ${phone}\n` +
+            `• Servicio: ${serviceText}\n` +
+            `• Fecha: ${date}\n` +
+            `• Hora: ${selectedSlot}${extraNote}\n` +
+            `• Total: ${totalText} | Abono 50% Yappy: ${depositText}` +
+            (notes ? `\n• Notas: ${notes}` : '')
+          );
+
+          window.open(`https://wa.me/50764409966?text=${msg}`, '_blank', 'noopener,noreferrer');
+          await renderTimeSlots();
           form.reset();
           setDefaultDate();
           updateSummary();

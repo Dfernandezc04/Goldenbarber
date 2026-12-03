@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="GoldenBarber" />
   <link rel="icon" type="image/png" href="LOGO%20GOLDENBARBER%20.PNG" />
   <link rel="apple-touch-icon" href="LOGO%20GOLDENBARBER%20.PNG" />
-  <title>GoldenBarber | Barbería de Autor & Sistema de Citas</title>
+  <title>GoldenBarber</title>
 
   <!-- Google Fonts: Playfair Display & Montserrat -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -156,7 +156,7 @@
             </div>
             <div>
               <p class="font-serif text-xl sm:text-2xl font-bold text-obsidian">100%</p>
-              <p class="text-xs text-charcoal mt-0.5">Puntualidad garantizada</p>
+              <p class="text-xs text-charcoal mt-0.5">Exclusiovidad garantizada</p>
             </div>
             <div>
               <p class="font-serif text-xl sm:text-2xl font-bold text-gold-dark">Yappy</p>
@@ -850,7 +850,7 @@ with check (true);</pre>
   </div>
 
   <!-- =========================================================
-       LÓGICA INTERACTIVA (CATÁLOGO, HORARIOS Y RESERVAS)
+       LÓGICA INTERACTIVA (CATÁLOGO, HORARIOS, SUPABASE Y PANEL)
        ========================================================= -->
   <script>
     const DEFAULT_SUPABASE_URL = 'https://sbdbgtfrecpgkgkwqxym.supabase.co';
@@ -1057,7 +1057,91 @@ with check (true);</pre>
         quoteOnly: false
       }
     ];
-// ... existing code ... -->
+
+    let selectedSlot = null;
+
+    function getScheduleConfig(dateStr) {
+      if (!dateStr) {
+        return { closed: false, openMin: 10 * 60, closeMin: 20 * 60, step: 45, holidayPrice: null, label: '10:00 AM – 8:00 PM' };
+      }
+
+      const [year, month, day] = dateStr.split('-').map(Number);
+      const dateObj = new Date(year, month - 1, day);
+      const dow = dateObj.getDay();
+
+      if (month === 12) {
+        if (day === 20 || day === 21) {
+          return { closed: false, openMin: 8 * 60, closeMin: 20 * 60, step: 45, holidayPrice: 15.00, label: 'Especial Dic: 8:00 AM – 8:00 PM' };
+        }
+        if (day === 22 || day === 23) {
+          return { closed: false, openMin: 5 * 60, closeMin: 20 * 60, step: 45, holidayPrice: 15.00, label: 'Especial Dic: 5:00 AM – 8:00 PM' };
+        }
+        if (day === 24) {
+          return { closed: false, openMin: 4 * 60, closeMin: 21 * 60, step: 60, holidayPrice: 17.00, label: 'Navidad: 4:00 AM – 9:00 PM (1h)' };
+        }
+        if (day >= 28 && day <= 30) {
+          return { closed: false, openMin: 8 * 60, closeMin: 20 * 60, step: 45, holidayPrice: 15.00, label: 'Especial Dic: 8:00 AM – 8:00 PM' };
+        }
+        if (day === 31) {
+          return { closed: false, openMin: 6 * 60, closeMin: 21 * 60, step: 60, holidayPrice: 17.00, label: 'Año Nuevo: 6:00 AM – 9:00 PM (1h)' };
+        }
+      }
+
+      switch (dow) {
+        case 1:
+          return { closed: true, openMin: 0, closeMin: 0, step: 45, holidayPrice: null, label: 'Lunes: Cerrado' };
+        case 2:
+          return { closed: false, openMin: 8 * 60, closeMin: 15 * 60, step: 45, holidayPrice: null, label: 'Martes: 8:00 AM – 3:00 PM' };
+        case 3:
+          return { closed: false, openMin: 10 * 60, closeMin: 20 * 60, step: 45, holidayPrice: null, label: 'Miércoles: 10:00 AM – 8:00 PM' };
+        case 4:
+          return { closed: false, openMin: 10 * 60, closeMin: 21 * 60, step: 45, holidayPrice: null, label: 'Jueves: 10:00 AM – 9:00 PM' };
+        case 5:
+          return { closed: false, openMin: 10 * 60, closeMin: 22 * 60, step: 45, holidayPrice: null, label: 'Viernes: 10:00 AM – 10:00 PM' };
+        case 6:
+          return { closed: false, openMin: 8 * 60, closeMin: 21 * 60, step: 45, holidayPrice: null, label: 'Sábado: 8:00 AM – 9:00 PM' };
+        case 0:
+        default:
+          return { closed: false, openMin: 11 * 60, closeMin: 17 * 60, step: 45, holidayPrice: null, label: 'Domingo: 11:00 AM – 5:00 PM' };
+      }
+    }
+
+    function formatMinutesToTime(totalMinutes) {
+      const hours24 = Math.floor(totalMinutes / 60);
+      const mins = totalMinutes % 60;
+      const period = hours24 >= 12 ? 'PM' : 'AM';
+      const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
+      return `${hours12}:${String(mins).padStart(2, '0')} ${period}`;
+    }
+
+    function buildSlotsForDate(dateStr) {
+      const cfg = getScheduleConfig(dateStr);
+      if (cfg.closed) return [];
+
+      const slots = [];
+      const extendedMaxMin = Math.min(23 * 60 + 15, cfg.closeMin + 180);
+
+      for (let m = cfg.openMin; m <= extendedMaxMin; m += cfg.step) {
+        const isLunch = m >= 12 * 60 && m < 13 * 60;
+        let extraFee = 0;
+        if (m >= cfg.closeMin) {
+          const hoursAfterClose = Math.floor((m - cfg.closeMin) / 60) + 1;
+          extraFee = hoursAfterClose * 5;
+        }
+        slots.push({
+          minutes: m,
+          label: formatMinutesToTime(m),
+          isLunch,
+          extraFee
+        });
+      }
+      return slots;
+    }
+
+    function getBookedTimesForDate(dateStr) {
+      return cachedBookings.filter(b => b.date === dateStr).map(b => b.time);
+    }
+
     function renderServicesCatalog() {
       const grid = document.getElementById('services-grid');
       if (!grid) return;
@@ -1103,4 +1187,502 @@ with check (true);</pre>
         `;
       }).join('');
     }
-// ... existing code ... -->
+
+    function populateServiceSelect() {
+      const select = document.getElementById('service-select');
+      if (!select) return;
+      select.innerHTML = SERVICES.filter(s => !s.quoteOnly)
+        .map(s => `<option value="${s.id}">${s.name} — $${s.price.toFixed(2)}</option>`)
+        .join('');
+    }
+
+    function chooseService(serviceId) {
+      const select = document.getElementById('service-select');
+      if (select) {
+        select.value = serviceId;
+        updateSummary();
+      }
+      document.getElementById('reservar').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function selectHolidayDate(dateStr) {
+      const dateInput = document.getElementById('booking-date');
+      if (dateInput) {
+        dateInput.value = dateStr;
+        selectedSlot = null;
+        renderTimeSlots();
+        updateSummary();
+      }
+      document.getElementById('reservar').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function renderTimeSlots() {
+      const dateInput = document.getElementById('booking-date');
+      const grid = document.getElementById('time-slots-grid');
+      const infoSpan = document.getElementById('schedule-day-info');
+      if (!dateInput || !grid) return;
+
+      const dateStr = dateInput.value;
+      const cfg = getScheduleConfig(dateStr);
+      if (infoSpan) infoSpan.textContent = cfg.label;
+
+      if (cfg.closed) {
+        selectedSlot = null;
+        grid.innerHTML = `
+          <div class="col-span-full rounded-2xl border border-red-200 bg-red-50/90 p-4 text-center text-xs text-red-700 font-semibold">
+            Los lunes la barbería permanece cerrada. Por favor selecciona otro día de martes a domingo.
+          </div>
+        `;
+        updateSummary();
+        return;
+      }
+
+      const slots = buildSlotsForDate(dateStr);
+      const bookedTimes = getBookedTimesForDate(dateStr);
+
+      if (selectedSlot) {
+        const stillAvailable = slots.find(s => s.label === selectedSlot.label && !s.isLunch && !bookedTimes.includes(s.label));
+        if (!stillAvailable) selectedSlot = null;
+      }
+
+      grid.innerHTML = slots.map(slot => {
+        if (slot.isLunch) {
+          return `
+            <button type="button" disabled class="py-2.5 px-2 rounded-xl border border-red-300 bg-red-100/90 text-red-700 text-xs font-bold cursor-not-allowed flex flex-col items-center justify-center">
+              <span>${slot.label}</span>
+              <span class="text-[10px] uppercase tracking-wider text-red-600">Ocupado (Almuerzo)</span>
+            </button>
+          `;
+        }
+
+        if (bookedTimes.includes(slot.label)) {
+          return `
+            <button type="button" disabled class="py-2.5 px-2 rounded-xl border border-red-200 bg-red-50/90 text-red-600 text-xs font-semibold cursor-not-allowed flex flex-col items-center justify-center">
+              <span>${slot.label}</span>
+              <span class="text-[10px] uppercase tracking-wider">Ocupado</span>
+            </button>
+          `;
+        }
+
+        const isSelected = selectedSlot && selectedSlot.label === slot.label;
+        const baseClasses = isSelected
+          ? 'border-gold bg-gold text-white shadow-xs'
+          : slot.extraFee > 0
+            ? 'border-amber-300 bg-amber-50/85 hover:bg-amber-100 text-obsidian'
+            : 'border-gold/35 bg-white/85 hover:bg-gold-soft text-obsidian';
+
+        const subLabel = slot.extraFee > 0
+          ? `<span class="text-[10px] font-bold ${isSelected ? 'text-white' : 'text-amber-700'}">+$${slot.extraFee} hora extra</span>`
+          : `<span class="text-[10px] ${isSelected ? 'text-white/90' : 'text-gold-dark'}">Disponible</span>`;
+
+        return `
+          <button type="button" onclick="selectTimeSlot('${slot.label}', ${slot.extraFee})" class="py-2.5 px-2 rounded-xl border ${baseClasses} text-xs font-bold transition-all flex flex-col items-center justify-center">
+            <span>${slot.label}</span>
+            ${subLabel}
+          </button>
+        `;
+      }).join('');
+
+      updateSummary();
+    }
+
+    function selectTimeSlot(label, extraFee) {
+      selectedSlot = { label, extraFee: Number(extraFee) || 0 };
+      renderTimeSlots();
+    }
+
+    function updateSummary() {
+      const select = document.getElementById('service-select');
+      const dateInput = document.getElementById('booking-date');
+      const service = SERVICES.find(s => s.id === (select ? select.value : 'degradado')) || SERVICES[2];
+      const dateStr = dateInput ? dateInput.value : '';
+      const cfg = getScheduleConfig(dateStr);
+
+      const isHoliday = cfg.holidayPrice !== null;
+      const basePrice = isHoliday ? cfg.holidayPrice : service.price;
+      const extraFee = selectedSlot ? selectedSlot.extraFee : 0;
+      const total = basePrice + extraFee;
+      const deposit = total / 2;
+
+      const holidayBadge = document.getElementById('holiday-badge');
+      if (holidayBadge) holidayBadge.classList.toggle('hidden', !isHoliday);
+
+      document.getElementById('summary-service').textContent = isHoliday
+        ? `${service.name} (Tarifa Festiva)`
+        : service.name;
+
+      document.getElementById('summary-datetime').textContent = dateStr
+        ? `${dateStr}${selectedSlot ? ' • ' + selectedSlot.label : ' (elige hora)'}`
+        : '—';
+
+      const extraRow = document.getElementById('summary-extra-row');
+      if (extraFee > 0) {
+        extraRow.classList.remove('hidden');
+        extraRow.classList.add('flex');
+        document.getElementById('summary-extra').textContent = `+$${extraFee.toFixed(2)}`;
+      } else {
+        extraRow.classList.add('hidden');
+        extraRow.classList.remove('flex');
+      }
+
+      document.getElementById('summary-total').textContent = `$${total.toFixed(2)}`;
+      document.getElementById('summary-deposit').textContent = `$${deposit.toFixed(2)}`;
+    }
+
+    function copyYappyNumber() {
+      const btn = document.getElementById('copy-yappy-btn');
+      const tempInput = document.createElement('input');
+      tempInput.value = '64409966';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      if (btn) {
+        btn.textContent = '¡Copiado!';
+        setTimeout(() => { btn.textContent = 'Copiar número'; }, 2000);
+      }
+    }
+
+    function getBarberPin() {
+      return localStorage.getItem('goldenbarber_pin') || '1234';
+    }
+
+    function openBarberAccess() {
+      if (sessionStorage.getItem('goldenbarber_unlocked') === '1') {
+        openBarberPanel();
+        return;
+      }
+      const modal = document.getElementById('barber-pin-modal');
+      const input = document.getElementById('barber-pin-input');
+      const err = document.getElementById('barber-pin-error');
+      if (err) err.classList.add('hidden');
+      if (input) input.value = '';
+      if (modal) {
+        modal.classList.remove('hidden');
+        if (input) input.focus();
+      }
+    }
+
+    function closeBarberPinModal() {
+      const modal = document.getElementById('barber-pin-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function openBarberPanel() {
+      const panel = document.getElementById('barber-panel-section');
+      if (panel) panel.classList.remove('hidden');
+      await syncAllBookings();
+      renderBarberBookings();
+    }
+
+    async function refreshBarberPanel() {
+      await syncAllBookings();
+      renderBarberBookings();
+    }
+
+    function closeBarberPanel() {
+      const panel = document.getElementById('barber-panel-section');
+      if (panel) panel.classList.add('hidden');
+    }
+
+    function changeBarberPin() {
+      const current = getBarberPin();
+      const input = document.getElementById('barber-pin-input');
+      sessionStorage.removeItem('goldenbarber_unlocked');
+      closeBarberPanel();
+      openBarberAccess();
+      if (input) input.placeholder = `Actual: ${current}`;
+    }
+
+    function clearBarberDateFilter() {
+      const dateFilter = document.getElementById('barber-filter-date');
+      if (dateFilter) dateFilter.value = '';
+      renderBarberBookings();
+    }
+
+    function renderBarberBookings() {
+      const listEl = document.getElementById('barber-bookings-list');
+      if (!listEl) return;
+
+      const allBookings = [...cachedBookings];
+      const filterDate = document.getElementById('barber-filter-date')?.value || '';
+      const filterStatus = document.getElementById('barber-filter-status')?.value || 'all';
+
+      const totalCount = allBookings.length;
+      const confirmedCount = allBookings.filter(b => b.status === 'confirmed').length;
+      const pendingCount = allBookings.filter(b => b.status !== 'confirmed').length;
+      const extraTotal = allBookings.reduce((acc, b) => acc + (Number(b.extraFee) || 0), 0);
+
+      document.getElementById('stat-total-bookings').textContent = String(totalCount);
+      document.getElementById('stat-confirmed-bookings').textContent = String(confirmedCount);
+      document.getElementById('stat-pending-bookings').textContent = String(pendingCount);
+      document.getElementById('stat-extra-fees').textContent = `$${extraTotal.toFixed(2)}`;
+
+      const filtered = allBookings
+        .filter(b => (!filterDate || b.date === filterDate))
+        .filter(b => (filterStatus === 'all' || (b.status || 'pending') === filterStatus))
+        .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl border border-gold/25 bg-ivory/60 p-8 text-center text-xs text-charcoal">
+            No hay citas registradas con este filtro.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(b => {
+        const isConfirmed = b.status === 'confirmed';
+        const badgeHtml = isConfirmed
+          ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase tracking-wider">Abono Confirmado</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold uppercase tracking-wider">Pendiente Abono</span>`;
+
+        const extraBadge = Number(b.extraFee) > 0
+          ? `<span class="px-2 py-0.5 rounded-full bg-gold-soft border border-gold/40 text-gold-dark text-[10px] font-bold">+$${Number(b.extraFee).toFixed(2)} hora extra</span>`
+          : '';
+
+        const cleanPhone = String(b.phone || '').replace(/\D/g, '');
+        const waPhone = cleanPhone.startsWith('507') ? cleanPhone : `507${cleanPhone}`;
+        const waReply = encodeURIComponent(`Hola ${b.name}, tu cita en GoldenBarber para el ${b.date} a las ${b.time} (${b.service}) ha sido confirmada.`);
+
+        return `
+          <div class="rounded-2xl border border-gold/30 bg-white p-4 sm:p-5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-serif text-base font-bold text-obsidian">${b.name}</span>
+                ${badgeHtml}
+                ${extraBadge}
+              </div>
+              <p class="text-xs text-charcoal">
+                <strong class="text-obsidian">${b.date}</strong> a las <strong class="text-gold-dark">${b.time}</strong> · ${b.service}
+              </p>
+              <p class="text-[11px] text-charcoal">
+                Tel: <strong class="text-obsidian">${b.phone}</strong>${b.notes ? ` · Nota: <em>${b.notes}</em>` : ''}
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              ${!isConfirmed ? `
+                <button type="button" onclick="confirmBookingDeposit('${b.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-colors">
+                  ✓ Confirmar Abono
+                </button>
+              ` : ''}
+              <a href="https://wa.me/${waPhone}?text=${waReply}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-bold transition-colors">
+                WhatsApp
+              </a>
+              <button type="button" onclick="deleteBarberBooking('${b.id}')" class="px-3.5 py-2 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-[11px] font-bold transition-colors">
+                Liberar Cupo
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function confirmBookingDeposit(bookingId) {
+      cachedBookings = cachedBookings.map(b => (b.id === bookingId ? { ...b, status: 'confirmed' } : b));
+      localStorage.setItem('goldenbarber_bookings', JSON.stringify(cachedBookings));
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('bookings').update({ status: 'confirmed' }).eq('id', bookingId);
+        } catch (err) {
+          console.warn('Error actualizando estado en Supabase:', err);
+        }
+      }
+      renderBarberBookings();
+    }
+
+    async function deleteBarberBooking(bookingId) {
+      cachedBookings = cachedBookings.filter(b => b.id !== bookingId);
+      localStorage.setItem('goldenbarber_bookings', JSON.stringify(cachedBookings));
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('bookings').delete().eq('id', bookingId);
+        } catch (err) {
+          console.warn('Error eliminando cita en Supabase:', err);
+        }
+      }
+      renderBarberBookings();
+      renderTimeSlots();
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      initSupabaseClient();
+      renderServicesCatalog();
+      populateServiceSelect();
+
+      const dateInput = document.getElementById('booking-date');
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const todayStr = `${yyyy}-${mm}-${dd}`;
+
+      if (dateInput) {
+        dateInput.min = todayStr;
+        dateInput.value = todayStr;
+        dateInput.addEventListener('change', () => {
+          selectedSlot = null;
+          renderTimeSlots();
+        });
+      }
+
+      const serviceSelect = document.getElementById('service-select');
+      if (serviceSelect) {
+        serviceSelect.addEventListener('change', updateSummary);
+      }
+
+      await syncAllBookings();
+      renderTimeSlots();
+
+      const sbConfigForm = document.getElementById('supabase-config-form');
+      if (sbConfigForm) {
+        sbConfigForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const urlVal = normalizeSupabaseUrl(document.getElementById('sb-url-input')?.value || DEFAULT_SUPABASE_URL);
+          const keyVal = (document.getElementById('sb-key-input')?.value || DEFAULT_SUPABASE_ANON_KEY).trim();
+          localStorage.setItem('goldenbarber_sb_url', urlVal);
+          localStorage.setItem('goldenbarber_sb_key', keyVal);
+          initSupabaseClient();
+          await syncAllBookings();
+          renderTimeSlots();
+          renderBarberBookings();
+          closeSupabaseModal();
+        });
+      }
+
+      const pinForm = document.getElementById('barber-pin-form');
+      if (pinForm) {
+        pinForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = document.getElementById('barber-pin-input');
+          const err = document.getElementById('barber-pin-error');
+          const entered = (input?.value || '').trim();
+
+          if (entered === getBarberPin()) {
+            sessionStorage.setItem('goldenbarber_unlocked', '1');
+            closeBarberPinModal();
+            openBarberPanel();
+          } else if (err) {
+            err.classList.remove('hidden');
+          }
+        });
+      }
+
+      const form = document.getElementById('booking-form');
+      const confirmBox = document.getElementById('booking-confirmation');
+      const submitBtn = document.getElementById('submit-booking-btn');
+
+      if (form) {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const dateStr = dateInput.value;
+          const cfg = getScheduleConfig(dateStr);
+
+          if (cfg.closed) {
+            confirmBox.className = 'mt-5 p-4 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-800';
+            confirmBox.textContent = 'Los lunes la barbería permanece cerrada. Selecciona otra fecha.';
+            confirmBox.classList.remove('hidden');
+            return;
+          }
+
+          if (!selectedSlot) {
+            confirmBox.className = 'mt-5 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900';
+            confirmBox.textContent = 'Por favor selecciona un horario disponible antes de confirmar.';
+            confirmBox.classList.remove('hidden');
+            return;
+          }
+
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Guardando reserva...';
+          }
+
+          const name = document.getElementById('client-name').value.trim();
+          const phone = document.getElementById('client-phone').value.trim();
+          const notes = document.getElementById('client-notes').value.trim();
+          const service = SERVICES.find(s => s.id === serviceSelect.value) || SERVICES[2];
+
+          const isHoliday = cfg.holidayPrice !== null;
+          const basePrice = isHoliday ? cfg.holidayPrice : service.price;
+          const total = basePrice + selectedSlot.extraFee;
+          const deposit = total / 2;
+
+          const bookingRecord = {
+            id: 'GB-' + Date.now(),
+            name,
+            phone,
+            service: service.name,
+            date: dateStr,
+            time: selectedSlot.label,
+            extraFee: selectedSlot.extraFee,
+            notes,
+            status: 'pending',
+            createdAt: new Date().toISOString()
+          };
+
+          cachedBookings.push(bookingRecord);
+          localStorage.setItem('goldenbarber_bookings', JSON.stringify(cachedBookings));
+
+          let cloudSaved = false;
+          let cloudErrorMsg = '';
+          if (supabaseClient) {
+            try {
+              const { error } = await supabaseClient.from('bookings').insert([{
+                id: bookingRecord.id,
+                name: bookingRecord.name,
+                phone: bookingRecord.phone,
+                service: bookingRecord.service,
+                date: bookingRecord.date,
+                time: bookingRecord.time,
+                extra_fee: bookingRecord.extraFee,
+                notes: bookingRecord.notes,
+                status: bookingRecord.status,
+                created_at: bookingRecord.createdAt
+              }]);
+              if (error) {
+                cloudErrorMsg = error.message || JSON.stringify(error);
+              } else {
+                cloudSaved = true;
+              }
+            } catch (err) {
+              cloudErrorMsg = err.message || 'Error de red';
+            }
+          }
+
+          const messageLines = [
+            `Hola *GoldenBarber*, deseo confirmar mi cita:`,
+            `• *Cliente:* ${name}`,
+            `• *Teléfono:* ${phone}`,
+            `• *Servicio:* ${service.name}${isHoliday ? ' (Tarifa Festiva)' : ''}`,
+            `• *Fecha:* ${dateStr}`,
+            `• *Hora:* ${selectedSlot.label}${selectedSlot.extraFee > 0 ? ` (+$${selectedSlot.extraFee.toFixed(2)} hora extra)` : ''}`,
+            `• *Total:* $${total.toFixed(2)}`,
+            `• *Abono 50% Yappy:* $${deposit.toFixed(2)} (al 6440-9966)`,
+            notes ? `• *Notas:* ${notes}` : ''
+          ].filter(Boolean).join('\n');
+
+          if (cloudSaved) {
+            confirmBox.className = 'mt-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900';
+            confirmBox.innerHTML = `<strong>¡Cita registrada en la nube para ${name}!</strong> Tu horario (${dateStr} a las ${selectedSlot.label}) quedó reservado y ya aparece en el panel del barbero. Envía tu abono de <strong>$${deposit.toFixed(2)}</strong> por Yappy al <strong>6440-9966</strong>.`;
+          } else {
+            confirmBox.className = 'mt-5 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900';
+            confirmBox.innerHTML = `<strong>Cita guardada localmente</strong>, pero Supabase aún no la recibió (${cloudErrorMsg || 'ejecuta el SQL de la tabla bookings en Supabase'}). Envía también tu comprobante por WhatsApp al <strong>6440-9966</strong>.`;
+          }
+          confirmBox.classList.remove('hidden');
+
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Confirmar Reserva y Abrir WhatsApp';
+          }
+
+          selectedSlot = null;
+          renderTimeSlots();
+          window.open(`https://wa.me/50764409966?text=${encodeURIComponent(messageLines)}`, '_blank', 'noopener,noreferrer');
+        });
+      }
+    });
+  </script>
+</body>
+</html>

@@ -664,13 +664,76 @@
        ========================================================= -->
   <script>
     const SERVICES = [
-// ... existing code ... -->
+      {
+        id: 'solo-cejas',
+        name: 'Solo Cejas',
+        tag: 'EXPRESS',
+        price: 3.50,
+        description: 'Perfilado, limpieza y definición simétrica de cejas con navaja.'
+      },
+      {
+        id: 'corte-escolar',
+        name: 'Corte Escolar',
+        tag: 'ESTUDIANTES',
+        price: 6.00,
+        description: 'Corte clásico escolar limpio y ordenado a tijera o máquina.'
+      },
+      {
+        id: 'corte-degradado',
+        name: 'Corte Degradado (Incluye Cejas)',
+        tag: 'INCLUYE CEJAS',
+        price: 8.00,
+        description: 'Fade / degradado limpio y preciso con acabado a navaja más perfilado de cejas.'
+      },
+      {
+        id: 'corte-degradado-pigmento',
+        name: 'Corte Degradado + Pigmento (Incluye Cejas)',
+        tag: 'INCLUYE CEJAS',
+        price: 9.00,
+        description: 'Degradado de precisión con aplicación de pigmento para mayor definición más cejas.'
+      },
+      {
+        id: 'corte-barba',
+        name: 'Corte + Barba (Incluye Cejas)',
+        tag: 'INCLUYE CEJAS',
+        price: 10.00,
+        description: 'Corte completo a elección, arreglo y alineado de barba más perfilado de cejas.'
+      },
+      {
+        id: 'corte-diseno',
+        name: 'Corte + Diseño (Incluye Cejas)',
+        tag: 'INCLUYE CEJAS',
+        price: 10.00,
+        description: 'Corte moderno con líneas o diseño artístico personalizado más arreglo de cejas.'
+      },
+      {
+        id: 'corte-barba-pigmento',
+        name: 'Corte + Barba + Pigmento (Incluye Cejas)',
+        tag: 'INCLUYE CEJAS',
+        price: 12.00,
+        description: 'Corte completo, barba perfilada, pigmento de contorno y cejas incluidas.'
+      },
+      {
+        id: 'corte-cejas-barba-diseno',
+        name: 'Corte + Cejas + Barba + Diseño',
+        tag: 'SEGÚN DISEÑO',
+        price: 12.00,
+        priceLabel: '$12.00 - $15.00',
+        description: 'Servicio integral personalizado (varía de $12 a $15 según la complejidad del diseño).'
+      },
       {
         id: 'corte-domicilio',
         name: 'Corte a Domicilio',
         tag: 'A DOMICILIO',
         price: 35.00,
         description: 'Atención profesional directamente en la comodidad de tu hogar u oficina (incluye cejas).'
+      },
+      {
+        id: 'corte-domicilio-gold',
+        name: 'Corte a Domicilio Gold',
+        tag: 'VIP GOLD',
+        price: 95.00,
+        description: 'Experiencia VIP exclusiva a domicilio con servicio completo de autor y atención prioritaria.'
       }
     ];
 

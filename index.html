@@ -632,7 +632,7 @@
         </div>
         <h3 class="font-serif text-xl font-bold text-obsidian">Acceso del Barbero</h3>
         <p class="text-xs text-charcoal mt-1">Ingresa tu PIN para gestionar las citas, confirmar abonos Yappy y liberar horarios.</p>
-        <p class="text-[11px] text-gold-dark font-semibold mt-1">PIN inicial: <span class="font-mono">1234</span></p>
+        <p class="text-[11px] text-gold-dark font-semibold mt-1">PIN inicial: <span class="font-mono"></span></p>
       </div>
 
       <form id="barber-pin-form" class="space-y-3.5">
@@ -1270,7 +1270,7 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
     }
 
     function getBarberPin() {
-      return localStorage.getItem('goldenbarber_pin') || '1234';
+      return localStorage.getItem('goldenbarber_pin') || '0009';
     }
 
     function openBarberAccess() {

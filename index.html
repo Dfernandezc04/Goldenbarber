@@ -883,6 +883,56 @@
     let selectedSlotExtraHours = 0;
     let customHolidayOption = null;
 
+    function renderServicesCatalog() {
+      const grid = document.getElementById('services-grid');
+      if (!grid) return;
+
+      grid.innerHTML = SERVICES.map(service => {
+        const deposit = (service.price * 0.5).toFixed(2);
+        const priceDisplay = service.priceLabel ? service.priceLabel : `$${service.price.toFixed(2)}`;
+        const depositDisplay = service.priceLabel ? 'Cotizar / $6.00+' : `$${deposit} Yappy`;
+
+        return `
+          <article class="service-card rounded-3xl border border-gold/30 bg-white/75 p-6 shadow-card flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="w-9 h-9 rounded-xl bg-gold-soft border border-gold/35 flex items-center justify-center font-serif font-bold text-gold-dark text-sm">
+                  GB
+                </span>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-gold-soft text-gold-dark border border-gold/25">
+                  ${service.tag}
+                </span>
+              </div>
+
+              <h3 class="font-serif text-xl font-bold text-obsidian leading-snug">${service.name}</h3>
+              <p class="text-xs sm:text-sm text-charcoal mt-2 leading-relaxed">${service.description}</p>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-gold/20">
+              <div class="flex items-baseline justify-between">
+                <div>
+                  <span class="text-[11px] uppercase tracking-wider text-charcoal block">Precio</span>
+                  <span class="font-serif text-2xl font-bold text-obsidian">${priceDisplay}</span>
+                </div>
+                <div class="text-right">
+                  <span class="text-[11px] uppercase tracking-wider text-charcoal block">Separa con 50%</span>
+                  <span class="text-xs font-bold text-gold-dark">${depositDisplay}</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onclick="selectServiceAndScroll('${service.id}')"
+                class="mt-4 w-full py-2.5 px-4 rounded-xl border border-gold/45 bg-ivory hover:bg-gold hover:text-white text-obsidian text-xs font-bold uppercase tracking-wider transition-all"
+              >
+                Seleccionar Corte →
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
     function formatMinutesTo12h(totalMins) {
       const hour24 = Math.floor(totalMins / 60);
       const mins = totalMins % 60;

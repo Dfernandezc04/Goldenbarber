@@ -219,7 +219,6 @@
        CATÁLOGO DE ESTILOS Y PRECIOS (CON FOTO DE FONDO ESTILO CATÁLOGO)
        ========================================================= -->
   <section id="catalogo" class="relative py-14 sm:py-20 bg-white border-b border-gold/25 overflow-hidden">
-    <!-- Imagen de fondo centrada con el mismo estilo visual en todas las secciones -->
     <div class="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden">
       <img
         src="Photoroom_20261201_193814.PNG"
@@ -281,7 +280,6 @@
   <section id="festivos" class="relative py-14 sm:py-20 bg-ivory/70 border-b border-gold/25 overflow-hidden">
     <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="relative overflow-hidden bg-white/75 backdrop-blur-xs rounded-3xl border border-gold/40 p-6 sm:p-10 shadow-gold-sm">
-        <!-- Imagen encuadrada dentro de la carta para que no sobresalga ni se deforme -->
         <div class="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden">
           <img
             src="Photoroom_20261201_194456.PNG"
@@ -304,7 +302,6 @@
           </p>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <!-- Card 1 -->
             <div onclick="selectHolidayDate('2026-12-20')" class="cursor-pointer rounded-2xl border border-gold/40 bg-white/75 hover:bg-white p-5 transition-all shadow-xs flex flex-col justify-between">
               <div>
                 <span class="inline-block px-2.5 py-0.5 rounded-full bg-gold-soft text-gold-dark text-[10px] font-bold uppercase tracking-wider mb-3">
@@ -321,7 +318,6 @@
               </div>
             </div>
 
-            <!-- Card 2 -->
             <div onclick="selectHolidayDate('2026-12-24')" class="cursor-pointer rounded-2xl border-2 border-gold bg-white/80 hover:bg-white p-5 transition-all shadow-sm flex flex-col justify-between">
               <div>
                 <span class="inline-block px-2.5 py-0.5 rounded-full bg-gold text-white text-[10px] font-bold uppercase tracking-wider mb-3">
@@ -338,7 +334,6 @@
               </div>
             </div>
 
-            <!-- Card 3 -->
             <div onclick="selectHolidayDate('2026-12-28')" class="cursor-pointer rounded-2xl border border-gold/40 bg-white/75 hover:bg-white p-5 transition-all shadow-xs flex flex-col justify-between">
               <div>
                 <span class="inline-block px-2.5 py-0.5 rounded-full bg-gold-soft text-gold-dark text-[10px] font-bold uppercase tracking-wider mb-3">
@@ -355,7 +350,6 @@
               </div>
             </div>
 
-            <!-- Card 4 -->
             <div onclick="selectHolidayDate('2026-12-31')" class="cursor-pointer rounded-2xl border-2 border-gold bg-white/80 hover:bg-white p-5 transition-all shadow-sm flex flex-col justify-between">
               <div>
                 <span class="inline-block px-2.5 py-0.5 rounded-full bg-gold text-white text-[10px] font-bold uppercase tracking-wider mb-3">
@@ -381,7 +375,6 @@
        SECCIÓN RESERVAR CITA (CON MISMO EFECTO VISUAL DE FONDO)
        ========================================================= -->
   <section id="reservar" class="relative py-14 sm:py-20 bg-white border-b border-gold/25 overflow-hidden">
-    <!-- Imagen de fondo centrada con el mismo estilo visual en todas las secciones -->
     <div class="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden">
       <img
         src="Photoroom_20261201_194125.PNG"
@@ -487,7 +480,7 @@
               ></textarea>
             </div>
 
-            <button type="submit" class="w-full gold-btn text-white font-bold text-xs sm:text-sm uppercase tracking-wider py-4 rounded-xl shadow-gold-sm">
+            <button type="submit" id="submit-booking-btn" class="w-full gold-btn text-white font-bold text-xs sm:text-sm uppercase tracking-wider py-4 rounded-xl shadow-gold-sm">
               Confirmar Reserva y Abrir WhatsApp
             </button>
           </form>
@@ -632,7 +625,7 @@
         </div>
         <h3 class="font-serif text-xl font-bold text-obsidian">Acceso del Barbero</h3>
         <p class="text-xs text-charcoal mt-1">Ingresa tu PIN para gestionar las citas, confirmar abonos Yappy y liberar horarios.</p>
-        <p class="text-[11px] text-gold-dark font-semibold mt-1">PIN inicial: <span class="font-mono"></span></p>
+        <p class="text-[11px] text-gold-dark font-semibold mt-1">PIN inicial: <span class="font-mono">1234</span></p>
       </div>
 
       <form id="barber-pin-form" class="space-y-3.5">
@@ -680,11 +673,18 @@
         <div class="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
+            onclick="refreshBarberPanel()"
+            class="px-3.5 py-2 rounded-xl border border-gold/40 bg-ivory hover:bg-gold-soft text-obsidian text-xs font-bold transition-colors"
+          >
+            🔄 Actualizar
+          </button>
+          <button
+            type="button"
             onclick="openSupabaseModal()"
             id="supabase-status-btn"
             class="px-3.5 py-2 rounded-xl border border-gold/40 bg-white hover:bg-gold-soft text-obsidian text-xs font-bold transition-colors"
           >
-            🗄️ Supabase: Local
+            🗄️ Supabase
           </button>
           <button
             type="button"
@@ -702,6 +702,9 @@
           </button>
         </div>
       </div>
+
+      <!-- Aviso de estado de sincronización -->
+      <div id="barber-sync-alert" class="hidden mt-4 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-800"></div>
 
       <!-- Métricas rápidas -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-5">
@@ -777,40 +780,16 @@
 
       <div class="mb-4">
         <span class="text-[10px] font-bold uppercase tracking-widest text-gold-dark block">Sincronización en la Nube</span>
-        <h3 class="font-serif text-xl font-bold text-obsidian">Conectar Base de Datos Supabase</h3>
+        <h3 class="font-serif text-xl font-bold text-obsidian">Base de Datos Supabase</h3>
         <p class="text-xs text-charcoal mt-1 leading-relaxed">
-          Pega aquí tu <strong>Project URL</strong> y <strong>Anon Public Key</strong> de Supabase (tabla <code class="bg-ivory px-1.5 py-0.5 rounded border border-gold/30">bookings</code>) para compartir los horarios ocupados en tiempo real entre todos los dispositivos.
+          Para que los datos de otros celulares aparezcan en tu panel, ejecuta este SQL una sola vez en tu <strong>SQL Editor</strong> de Supabase:
         </p>
       </div>
 
-      <form id="supabase-config-form" class="space-y-4">
-        <div>
-          <label for="sb-url-input" class="block text-xs font-bold uppercase tracking-wider text-obsidian mb-1.5">
-            Supabase Project URL
-          </label>
-          <input
-            type="url"
-            id="sb-url-input"
-            placeholder="https://tu-proyecto.supabase.co"
-            class="w-full px-4 py-2.5 rounded-xl border border-gold/35 bg-ivory/40 focus:bg-white focus:border-gold focus:outline-none text-sm text-obsidian"
-          />
-        </div>
-
-        <div>
-          <label for="sb-key-input" class="block text-xs font-bold uppercase tracking-wider text-obsidian mb-1.5">
-            Anon / Publishable Key
-          </label>
-          <input
-            type="text"
-            id="sb-key-input"
-            placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-            class="w-full px-4 py-2.5 rounded-xl border border-gold/35 bg-ivory/40 focus:bg-white focus:border-gold focus:outline-none text-sm text-obsidian"
-          />
-        </div>
-
-        <details class="text-[11px] text-charcoal bg-ivory/70 border border-gold/25 rounded-xl p-3">
-          <summary class="font-bold text-obsidian cursor-pointer">Ver SQL para crear la tabla en Supabase (si aún no la creas)</summary>
-          <pre class="mt-2 overflow-x-auto text-[10px] bg-white p-2 rounded-lg border border-gold/20 select-all">create table if not exists public.bookings (
+      <div class="space-y-4">
+        <div class="text-[11px] text-charcoal bg-ivory/70 border border-gold/25 rounded-xl p-3">
+          <p class="font-bold text-obsidian mb-1.5">SQL obligatorio para crear tabla y permisos públicos:</p>
+          <pre class="overflow-x-auto text-[10px] bg-white p-2.5 rounded-lg border border-gold/20 select-all">create table if not exists public.bookings (
   id text primary key,
   name text not null,
   phone text not null,
@@ -822,26 +801,51 @@
   status text default 'pending',
   created_at timestamptz default now()
 );
-alter table public.bookings enable row level security;
-create policy "public_all_bookings" on public.bookings for all using (true) with check (true);</pre>
-        </details>
 
-        <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
-          <button
-            type="submit"
-            class="flex-1 py-3 px-4 rounded-xl gold-btn text-white font-bold text-xs uppercase tracking-wider shadow-gold-sm"
-          >
-            Guardar y Conectar
-          </button>
-          <button
-            type="button"
-            onclick="resetSupabaseConfig()"
-            class="py-3 px-4 rounded-xl border border-gold/35 bg-ivory hover:bg-gold-soft text-charcoal font-semibold text-xs uppercase tracking-wider"
-          >
-            Usar Solo Local
-          </button>
+alter table public.bookings enable row level security;
+
+drop policy if exists "public_all_bookings" on public.bookings;
+create policy "public_all_bookings"
+on public.bookings
+for all
+to anon, authenticated
+using (true)
+with check (true);</pre>
         </div>
-      </form>
+
+        <form id="supabase-config-form" class="space-y-3">
+          <div>
+            <label for="sb-url-input" class="block text-xs font-bold uppercase tracking-wider text-obsidian mb-1">
+              Supabase Project URL
+            </label>
+            <input
+              type="url"
+              id="sb-url-input"
+              class="w-full px-3.5 py-2 rounded-xl border border-gold/35 bg-ivory/40 text-xs text-obsidian"
+            />
+          </div>
+
+          <div>
+            <label for="sb-key-input" class="block text-xs font-bold uppercase tracking-wider text-obsidian mb-1">
+              Publishable / Anon Key
+            </label>
+            <input
+              type="text"
+              id="sb-key-input"
+              class="w-full px-3.5 py-2 rounded-xl border border-gold/35 bg-ivory/40 text-xs text-obsidian"
+            />
+          </div>
+
+          <div class="flex gap-2.5 pt-2">
+            <button
+              type="submit"
+              class="flex-1 py-3 px-4 rounded-xl gold-btn text-white font-bold text-xs uppercase tracking-wider shadow-gold-sm"
+            >
+              Probar y Reconectar
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -849,12 +853,12 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
        LÓGICA INTERACTIVA (CATÁLOGO, HORARIOS Y RESERVAS)
        ========================================================= -->
   <script>
-    // URL y Publishable Key oficiales del proyecto Supabase configurados por defecto:
     const DEFAULT_SUPABASE_URL = 'https://sbdbgtfrecpgkgkwqxym.supabase.co';
     const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_nRD-zYx5cd2iofVqEZ0tOQ_E4EDlvhA';
 
     let supabaseClient = null;
     let cachedBookings = [];
+    let lastSupabaseError = '';
 
     function normalizeSupabaseUrl(rawUrl) {
       return String(rawUrl || '').trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
@@ -869,7 +873,7 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
         try {
           supabaseClient = window.supabase.createClient(savedUrl, savedKey);
           if (statusBtn) {
-            statusBtn.textContent = '🟢 Supabase Conectado';
+            statusBtn.textContent = '🟢 Supabase Activo';
             statusBtn.classList.add('border-emerald-400', 'text-emerald-800', 'bg-emerald-50');
           }
           return true;
@@ -880,8 +884,7 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
 
       supabaseClient = null;
       if (statusBtn) {
-        statusBtn.textContent = '🗄️ Supabase: Local';
-        statusBtn.classList.remove('border-emerald-400', 'text-emerald-800', 'bg-emerald-50');
+        statusBtn.textContent = '🔴 Sin Conexión Nube';
       }
       return false;
     }
@@ -900,18 +903,10 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
       if (modal) modal.classList.add('hidden');
     }
 
-    async function resetSupabaseConfig() {
-      localStorage.removeItem('goldenbarber_sb_url');
-      localStorage.removeItem('goldenbarber_sb_key');
-      initSupabaseClient();
-      closeSupabaseModal();
-      await syncAllBookings();
-      await renderTimeSlots();
-      await renderBarberBookings();
-    }
-
     async function syncAllBookings() {
       const localList = JSON.parse(localStorage.getItem('goldenbarber_bookings') || '[]');
+      const alertBox = document.getElementById('barber-sync-alert');
+
       if (!supabaseClient) {
         cachedBookings = localList;
         return cachedBookings;
@@ -923,7 +918,20 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
           .select('*')
           .order('created_at', { ascending: true });
 
-        if (!error && Array.isArray(data)) {
+        if (error) {
+          lastSupabaseError = error.message || JSON.stringify(error);
+          if (alertBox) {
+            alertBox.classList.remove('hidden');
+            alertBox.innerHTML = `<strong>⚠️ Falta configurar la tabla en Supabase:</strong> (${lastSupabaseError}). Haz clic en <strong>"🟢 Supabase Activo"</strong> arriba y ejecuta el SQL mostrado en tu panel de Supabase.`;
+          }
+          cachedBookings = localList;
+          return cachedBookings;
+        }
+
+        lastSupabaseError = '';
+        if (alertBox) alertBox.classList.add('hidden');
+
+        if (Array.isArray(data)) {
           cachedBookings = data.map(row => ({
             id: row.id,
             name: row.name,
@@ -940,7 +948,7 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
           return cachedBookings;
         }
       } catch (err) {
-        console.warn('No se pudo leer de Supabase, usando respaldo local:', err);
+        console.warn('No se pudo leer de Supabase:', err);
       }
 
       cachedBookings = localList;
@@ -1079,9 +1087,8 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
 
       const [year, month, day] = dateStr.split('-').map(Number);
       const dateObj = new Date(year, month - 1, day);
-      const dayOfWeek = dateObj.getDay(); // 0=Dom, 1=Lun, 2=Mar, 3=Mie, 4=Jue, 5=Vie, 6=Sab
+      const dayOfWeek = dateObj.getDay();
 
-      // Días especiales de diciembre
       if (month === 12) {
         if (day === 20 || day === 21) {
           return {
@@ -1145,9 +1152,8 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
         }
       }
 
-      // Horario semanal regular
       switch (dayOfWeek) {
-        case 1: // Lunes
+        case 1:
           return {
             closed: true,
             openHour: 0,
@@ -1158,7 +1164,7 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
             holidayPrice: null,
             label: 'Lunes: Cerrado'
           };
-        case 2: // Martes 8am - 3pm
+        case 2:
           return {
             closed: false,
             openHour: 8,
@@ -1169,7 +1175,7 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
             holidayPrice: null,
             label: 'Martes: 8:00 AM – 3:00 PM'
           };
-        case 3: // Miércoles 10am - 8pm
+        case 3:
           return {
             closed: false,
             openHour: 10,
@@ -1180,7 +1186,7 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
             holidayPrice: null,
             label: 'Miércoles: 10:00 AM – 8:00 PM'
           };
-        case 4: // Jueves 10am - 9pm
+        case 4:
           return {
             closed: false,
             openHour: 10,
@@ -1191,7 +1197,7 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
             holidayPrice: null,
             label: 'Jueves: 10:00 AM – 9:00 PM'
           };
-        case 5: // Viernes 10am - 10pm
+        case 5:
           return {
             closed: false,
             openHour: 10,
@@ -1202,7 +1208,7 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
             holidayPrice: null,
             label: 'Viernes: 10:00 AM – 10:00 PM'
           };
-        case 6: // Sábado 8am - 9pm
+        case 6:
           return {
             closed: false,
             openHour: 8,
@@ -1213,7 +1219,7 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
             holidayPrice: null,
             label: 'Sábado: 8:00 AM – 9:00 PM'
           };
-        case 0: // Domingo 11am - 5pm
+        case 0:
         default:
           return {
             closed: false,
@@ -1250,27 +1256,31 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
       }
 
       if (supabaseClient) {
-        try {
-          await supabaseClient.from('bookings').insert([{
-            id: record.id,
-            name: record.name,
-            phone: record.phone,
-            service: record.service,
-            date: record.date,
-            time: record.time,
-            extra_fee: Number(record.extraFee || 0),
-            notes: record.notes || '',
-            status: record.status,
-            created_at: record.createdAt || new Date().toISOString()
-          }]);
-        } catch (err) {
-          console.warn('Error guardando en Supabase:', err);
+        const { error } = await supabaseClient.from('bookings').insert([{
+          id: record.id,
+          name: record.name,
+          phone: record.phone,
+          service: record.service,
+          date: record.date,
+          time: record.time,
+          extra_fee: Number(record.extraFee || 0),
+          notes: record.notes || '',
+          status: record.status,
+          created_at: record.createdAt || new Date().toISOString()
+        }]);
+
+        if (error) {
+          console.error('Error insertando en Supabase:', error);
+          return { synced: false, errorMessage: error.message };
         }
+        return { synced: true };
       }
+
+      return { synced: false, errorMessage: 'Cliente Supabase no inicializado' };
     }
 
     function getBarberPin() {
-      return localStorage.getItem('goldenbarber_pin') || '0009';
+      return localStorage.getItem('goldenbarber_pin') || '1234';
     }
 
     function openBarberAccess() {
@@ -1290,11 +1300,16 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
       if (modal) modal.classList.add('hidden');
     }
 
-    function openBarberPanel() {
+    async function openBarberPanel() {
       closeBarberPinModal();
       const panel = document.getElementById('barber-panel-section');
       if (panel) panel.classList.remove('hidden');
-      renderBarberBookings();
+      await renderBarberBookings();
+    }
+
+    async function refreshBarberPanel() {
+      await renderBarberBookings();
+      await renderTimeSlots();
     }
 
     function closeBarberPanel() {
@@ -1315,23 +1330,15 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
     }
 
     async function toggleBookingStatus(bookingId) {
+      const current = cachedBookings.find(b => (b.id || b.createdAt) === bookingId);
+      const nextStatus = current && current.status === 'confirmed' ? 'pending' : 'confirmed';
+
       const stored = JSON.parse(localStorage.getItem('goldenbarber_bookings') || '[]');
-      let nextStatus = 'confirmed';
-      const updated = stored.map(b => {
-        if ((b.id || b.createdAt) === bookingId) {
-          nextStatus = b.status === 'confirmed' ? 'pending' : 'confirmed';
-          return { ...b, status: nextStatus };
-        }
-        return b;
-      });
+      const updated = stored.map(b => ((b.id || b.createdAt) === bookingId ? { ...b, status: nextStatus } : b));
       localStorage.setItem('goldenbarber_bookings', JSON.stringify(updated));
 
       if (supabaseClient) {
-        try {
-          await supabaseClient.from('bookings').update({ status: nextStatus }).eq('id', bookingId);
-        } catch (err) {
-          console.warn('Error actualizando estado en Supabase:', err);
-        }
+        await supabaseClient.from('bookings').update({ status: nextStatus }).eq('id', bookingId);
       }
 
       await renderBarberBookings();
@@ -1343,11 +1350,7 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
       localStorage.setItem('goldenbarber_bookings', JSON.stringify(updated));
 
       if (supabaseClient) {
-        try {
-          await supabaseClient.from('bookings').delete().eq('id', bookingId);
-        } catch (err) {
-          console.warn('Error eliminando cita en Supabase:', err);
-        }
+        await supabaseClient.from('bookings').delete().eq('id', bookingId);
       }
 
       await renderBarberBookings();
@@ -1368,7 +1371,6 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
       const dateFilter = document.getElementById('barber-filter-date')?.value || '';
       const statusFilter = document.getElementById('barber-filter-status')?.value || 'all';
 
-      // Actualizar métricas globales
       const confirmedCount = allBookings.filter(b => b.status === 'confirmed').length;
       const pendingCount = allBookings.filter(b => b.status !== 'confirmed').length;
       const totalExtraFees = allBookings.reduce((acc, b) => acc + (Number(b.extraFee) || 0), 0);
@@ -1383,7 +1385,6 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
       if (statPend) statPend.textContent = pendingCount;
       if (statExtra) statExtra.textContent = `$${totalExtraFees.toFixed(2)}`;
 
-      // Filtrar y ordenar
       const filtered = allBookings
         .filter(b => (!dateFilter || b.date === dateFilter))
         .filter(b => {
@@ -1577,7 +1578,6 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
 
       for (let m = startMins; m <= extraEndMins; m += schedule.interval) {
         const label = formatTime12h(m);
-        // Bloqueo fijo de almuerzo: 12:00 PM a 1:00 PM (720 <= m < 780)
         const isLunch = m >= 12 * 60 && m < 13 * 60;
         const isAlreadyBooked = booked.includes(label);
         const isAfterClose = m > closeMins;
@@ -1729,7 +1729,6 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
       const dateInput = document.getElementById('booking-date');
       if (!dateInput) return;
       const today = new Date();
-      // Si hoy es lunes, sugerimos mañana martes por defecto
       if (today.getDay() === 1) {
         today.setDate(today.getDate() + 1);
       }
@@ -1753,15 +1752,10 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
       if (sbForm) {
         sbForm.addEventListener('submit', async (e) => {
           e.preventDefault();
-          const urlVal = document.getElementById('sb-url-input')?.value.trim() || '';
-          const keyVal = document.getElementById('sb-key-input')?.value.trim() || '';
-          if (urlVal && keyVal) {
-            localStorage.setItem('goldenbarber_sb_url', urlVal);
-            localStorage.setItem('goldenbarber_sb_key', keyVal);
-          } else {
-            localStorage.removeItem('goldenbarber_sb_url');
-            localStorage.removeItem('goldenbarber_sb_key');
-          }
+          const urlVal = document.getElementById('sb-url-input')?.value.trim() || DEFAULT_SUPABASE_URL;
+          const keyVal = document.getElementById('sb-key-input')?.value.trim() || DEFAULT_SUPABASE_ANON_KEY;
+          localStorage.setItem('goldenbarber_sb_url', urlVal);
+          localStorage.setItem('goldenbarber_sb_key', keyVal);
           initSupabaseClient();
           closeSupabaseModal();
           await renderTimeSlots();
@@ -1771,13 +1765,13 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
 
       const pinForm = document.getElementById('barber-pin-form');
       if (pinForm) {
-        pinForm.addEventListener('submit', (e) => {
+        pinForm.addEventListener('submit', async (e) => {
           e.preventDefault();
           const entered = document.getElementById('barber-pin-input')?.value.trim() || '';
           const errEl = document.getElementById('barber-pin-error');
           if (entered === getBarberPin()) {
             if (errEl) errEl.classList.add('hidden');
-            openBarberPanel();
+            await openBarberPanel();
           } else if (errEl) {
             errEl.classList.remove('hidden');
           }
@@ -1823,50 +1817,14 @@ create policy "public_all_bookings" on public.bookings for all using (true) with
             return;
           }
 
+          const submitBtn = document.getElementById('submit-booking-btn');
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Guardando cita...';
+          }
+
           const name = document.getElementById('client-name').value.trim();
           const phone = document.getElementById('client-phone').value.trim();
           const serviceText = document.getElementById('summary-service').textContent;
           const totalText = document.getElementById('summary-total').textContent;
-          const depositText = document.getElementById('summary-deposit').textContent;
-          const notes = document.getElementById('client-notes').value.trim();
-          const extraNote = selectedSlotExtraFee > 0 ? ` (Incluye +$${selectedSlotExtraFee} por ${selectedSlotExtraHours}h después de cierre)` : '';
-
-          await saveBooking({
-            name,
-            phone,
-            service: serviceText,
-            date,
-            time: selectedSlot,
-            extraFee: selectedSlotExtraFee,
-            notes,
-            createdAt: new Date().toISOString()
-          });
-
-          const confBox = document.getElementById('booking-confirmation');
-          if (confBox) {
-            confBox.className = 'mt-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900';
-            confBox.innerHTML = `<strong>¡Cita reservada para ${name}!</strong> Tu espacio del <strong>${date}</strong> a las <strong>${selectedSlot}</strong> quedó bloqueado. Envía tu abono de <strong>${depositText}</strong> al Yappy <strong>6440-9966</strong>.`;
-          }
-
-          const msg = encodeURIComponent(
-            `Hola GoldenBarber, quiero confirmar mi reserva:\n` +
-            `• Cliente: ${name}\n` +
-            `• Teléfono: ${phone}\n` +
-            `• Servicio: ${serviceText}\n` +
-            `• Fecha: ${date}\n` +
-            `• Hora: ${selectedSlot}${extraNote}\n` +
-            `• Total: ${totalText} | Abono 50% Yappy: ${depositText}` +
-            (notes ? `\n• Notas: ${notes}` : '')
-          );
-
-          window.open(`https://wa.me/50764409966?text=${msg}`, '_blank', 'noopener,noreferrer');
-          await renderTimeSlots();
-          form.reset();
-          setDefaultDate();
-          updateSummary();
-        });
-      }
-    });
-  </script>
-</body>
-</html>
+          const depositText = document.getElementById('summary

@@ -156,7 +156,7 @@
             </div>
             <div>
               <p class="font-serif text-xl sm:text-2xl font-bold text-obsidian">100%</p>
-              <p class="text-xs text-charcoal mt-0.5">Exclusiovidad garantizada</p>
+              <p class="text-xs text-charcoal mt-0.5">Exclusividad garantizada</p>
             </div>
             <div>
               <p class="font-serif text-xl sm:text-2xl font-bold text-gold-dark">Yappy</p>
@@ -439,6 +439,9 @@
                   id="service-select"
                   class="w-full px-4 py-3 rounded-xl border border-gold/35 bg-white/85 focus:bg-white focus:border-gold focus:outline-none text-sm text-obsidian"
                 ></select>
+                <p id="holiday-service-note" class="hidden mt-1.5 text-[11px] font-semibold text-gold-dark">
+                  ★ Fecha festiva: aplica tarifa única especial en local.
+                </p>
               </div>
 
               <div>
@@ -625,7 +628,7 @@
         </div>
         <h3 class="font-serif text-xl font-bold text-obsidian">Acceso del Barbero</h3>
         <p class="text-xs text-charcoal mt-1">Ingresa tu PIN para gestionar las citas, confirmar abonos Yappy y liberar horarios.</p>
-        <p class="text-[11px] text-gold-dark font-semibold mt-1">PIN inicial: <span class="font-mono"></span></p>
+        <p class="text-[11px] text-gold-dark font-semibold mt-1"><span class="font-mono"></span></p>
       </div>
 
       <form id="barber-pin-form" class="space-y-3.5">
@@ -653,7 +656,6 @@
        ========================================================= -->
   <section id="barber-panel-section" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs overflow-y-auto p-3 sm:p-6">
     <div class="max-w-5xl mx-auto my-4 bg-white rounded-3xl border-2 border-gold p-5 sm:p-8 shadow-2xl">
-      <!-- Encabezado del Panel -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-gold/25">
         <div class="flex items-center gap-3">
           <div class="w-11 h-11 rounded-full bg-white border border-gold p-1 flex items-center justify-center overflow-hidden">
@@ -703,10 +705,8 @@
         </div>
       </div>
 
-      <!-- Aviso de estado de sincronización -->
       <div id="barber-sync-alert" class="hidden mt-4 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-800"></div>
 
-      <!-- Métricas rápidas -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-5">
         <div class="rounded-2xl bg-ivory border border-gold/25 p-3.5">
           <span class="text-[10px] font-bold uppercase tracking-wider text-charcoal block">Total Citas</span>
@@ -726,7 +726,6 @@
         </div>
       </div>
 
-      <!-- Filtros -->
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-5 bg-ivory/80 p-3.5 rounded-2xl border border-gold/25">
         <div class="flex flex-wrap items-center gap-2.5">
           <label for="barber-filter-date" class="text-xs font-bold text-obsidian">Filtrar fecha:</label>
@@ -759,7 +758,6 @@
         </div>
       </div>
 
-      <!-- Lista de citas -->
       <div id="barber-bookings-list" class="space-y-3 max-h-[55vh] overflow-y-auto pr-1"></div>
     </div>
   </section>
@@ -956,106 +954,16 @@ with check (true);</pre>
     }
 
     const SERVICES = [
-      {
-        id: 'cejas',
-        name: 'Solo Cejas',
-        badge: 'PERFILADO',
-        description: 'Definición, limpieza y simetría precisa con navaja para resaltar tu mirada.',
-        price: 3.50,
-        priceLabel: '$3.50',
-        depositLabel: '$1.75 Yappy',
-        quoteOnly: false
-      },
-      {
-        id: 'escolar',
-        name: 'Corte Escolar',
-        badge: 'CLÁSICO',
-        description: 'Corte limpio, fresco y ordenado ideal para estudiantes (no incluye cejas).',
-        price: 6.00,
-        priceLabel: '$6.00',
-        depositLabel: '$3.00 Yappy',
-        quoteOnly: false
-      },
-      {
-        id: 'degradado',
-        name: 'Corte Degradado (Incluye Cejas)',
-        badge: 'INCLUYE CEJAS',
-        description: 'Low, mid o high fade con transición impecable y perfilado de cejas incluido.',
-        price: 8.00,
-        priceLabel: '$8.00',
-        depositLabel: '$4.00 Yappy',
-        quoteOnly: false
-      },
-      {
-        id: 'degradado-pigmento',
-        name: 'Corte Degradado + Pigmento',
-        badge: 'INCLUYE CEJAS',
-        description: 'Degradado de precisión con aplicación de pigmento profesional y cejas incluidas.',
-        price: 9.00,
-        priceLabel: '$9.00',
-        depositLabel: '$4.50 Yappy',
-        quoteOnly: false
-      },
-      {
-        id: 'corte-barba',
-        name: 'Corte + Barba (Incluye Cejas)',
-        badge: 'INCLUYE CEJAS',
-        description: 'Corte de precisión, arreglo y perfilado de barba más perfilado de cejas.',
-        price: 10.00,
-        priceLabel: '$10.00',
-        depositLabel: '$5.00 Yappy',
-        quoteOnly: false
-      },
-      {
-        id: 'corte-diseno',
-        name: 'Corte + Diseño (Incluye Cejas)',
-        badge: 'INCLUYE CEJAS',
-        description: 'Corte moderno con líneas o diseño artístico personalizado más arreglo de cejas.',
-        price: 10.00,
-        priceLabel: '$10.00',
-        depositLabel: '$5.00 Yappy',
-        quoteOnly: false
-      },
-      {
-        id: 'corte-barba-pigmento',
-        name: 'Corte + Barba + Pigmento (Incluye Cejas)',
-        badge: 'INCLUYE CEJAS',
-        description: 'Corte completo, barba perfilada, pigmento de contorno y cejas incluidas.',
-        price: 12.00,
-        priceLabel: '$12.00',
-        depositLabel: '$6.00 Yappy',
-        quoteOnly: false
-      },
-      {
-        id: 'full-diseno',
-        name: 'Corte + Cejas + Barba + Diseño',
-        badge: 'SEGÚN DISEÑO',
-        description: 'Servicio integral personalizado (varía según la complejidad del diseño solicitado).',
-        price: 12.00,
-        priceLabel: '$12.00 - $15.00',
-        depositLabel: 'Cotizar $6.00–$7.50',
-        quoteOnly: true
-      },
-      {
-        id: 'domicilio',
-        name: 'Corte a Domicilio',
-        badge: 'A DOMICILIO',
-        description: 'Atención profesional directamente en la comodidad de tu hogar u oficina (incluye cejas).',
-        price: 35.00,
-        priceLabel: '$35.00',
-        depositLabel: '$17.50 Yappy',
-        quoteOnly: false
-      },
-      {
-        id: 'domicilio-gold',
-        name: 'Corte a Domicilio Gold',
-        badge: 'VIP GOLD',
-        description: 'Experiencia VIP exclusiva a domicilio con servicio completo de autor y atención prioritaria.',
-        price: 95.00,
-        priceLabel: '$95.00',
-        depositLabel: '$47.50 Yappy',
-        quoteOnly: false
-      }
+      { id: 'cejas', name: 'Solo Cejas', badge: 'PERFILADO', description: 'Definición, limpieza y simetría precisa con navaja para resaltar tu mirada.', price: 3.50, priceLabel: '$3.50', depositLabel: '$1.75 Yappy', quoteOnly: false },
+      { id: 'escolar', name: 'Corte Escolar', badge: 'CLÁSICO', description: 'Corte limpio, fresco y ordenado ideal para estudiantes (no incluye cejas).', price: 6.00, priceLabel: '$6.00', depositLabel: '$3.00 Yappy', quoteOnly: false },
+      { id: 'degradado', name: 'Corte Degradado (Incluye Cejas)', badge: 'INCLUYE CEJAS', description: 'Low, mid o high fade con transición impecable y perfilado de cejas incluido.', price: 8.00, priceLabel: '$8.00', depositLabel: '$4.00 Yappy', quoteOnly: false },
+      { id: 'degradado-pigmento', name: 'Corte Degradado + Pigmento', badge: 'INCLUYE CEJAS', description: 'Degradado de precisión con aplicación de pigmento profesional y cejas incluidas.', price: 9.00, priceLabel: '$9.00', depositLabel: '$4.50 Yappy', quoteOnly: false },
+      { id: 'corte-barba', name: 'Corte + Barba (Incluye Cejas)', badge: 'INCLUYE CEJAS', description: 'Corte de precisión, arreglo y perfilado de barba más perfilado de cejas.', price: 10.00, priceLabel: '$10.00', depositLabel: '$5.00 Yappy', quoteOnly: false },
+      { id: 'corte-diseno', name: 'Corte + Diseño (Incluye Cejas)', badge: 'INCLUYE CEJAS', description: 'Corte moderno con líneas o diseño artístico personalizado más arreglo de cejas.', price: 10.00, priceLabel: '$10.00', depositLabel: '$5.00 Yappy', quoteOnly: false },
+      { id: 'corte-barba-pigmento', name: 'Corte + Barba + Pigmento (Incluye Cejas)', badge: 'INCLUYE CEJAS', description: 'Corte completo, barba perfilada, pigmento de contorno y cejas incluidas.', price: 12.00, priceLabel: '$12.00', depositLabel: '$6.00 Yappy', quoteOnly: false },
+      { id: 'full-diseno', name: 'Corte + Cejas + Barba + Diseño', badge: 'SEGÚN DISEÑO', description: 'Servicio integral personalizado (varía según la complejidad del diseño solicitado).', price: 12.00, priceLabel: '$12.00 - $15.00', depositLabel: 'Cotizar $6.00–$7.50', quoteOnly: true },
+      { id: 'domicilio', name: 'Corte a Domicilio', badge: 'A DOMICILIO', description: 'Atención profesional directamente en la comodidad de tu hogar u oficina (incluye cejas).', price: 35.00, priceLabel: '$35.00', depositLabel: '$17.50 Yappy', quoteOnly: false },
+      { id: 'domicilio-gold', name: 'Corte a Domicilio Gold', badge: 'VIP GOLD', description: 'Experiencia VIP exclusiva a domicilio con servicio completo de autor y atención prioritaria.', price: 95.00, priceLabel: '$95.00', depositLabel: '$47.50 Yappy', quoteOnly: false }
     ];
 
     let selectedSlot = null;
@@ -1154,32 +1062,19 @@ with check (true);</pre>
         return `
           <div class="rounded-3xl border border-gold/35 bg-white/75 backdrop-blur-xs p-5 flex flex-col justify-between shadow-xs hover:shadow-gold-sm transition-all">
             <div>
-              <div class="flex items-center justify-between gap-2 mb-4">
-                <span class="w-8 h-8 rounded-xl bg-gold-soft border border-gold/35 text-gold-dark text-xs font-bold flex items-center justify-center">
-                  GB
-                </span>
-                <span class="px-2.5 py-0.5 rounded-full bg-gold-soft text-gold-dark text-[10px] font-bold uppercase tracking-wider">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-0.5 rounded-full bg-gold-soft border border-gold/30 text-[10px] font-bold uppercase tracking-wider text-gold-dark">
                   ${service.badge}
                 </span>
+                <span class="text-[11px] font-semibold text-gold-dark">${service.depositLabel}</span>
               </div>
-              <h3 class="font-serif text-lg font-bold text-obsidian leading-snug mb-2">
-                ${service.name}
-              </h3>
-              <p class="text-xs text-charcoal leading-relaxed mb-5">
-                ${service.description}
-              </p>
+              <h3 class="font-serif text-lg font-bold text-obsidian mb-1.5 leading-snug">${service.name}</h3>
+              <p class="text-xs text-charcoal leading-relaxed mb-4">${service.description}</p>
             </div>
-
-            <div>
-              <div class="flex items-end justify-between pt-3 border-t border-gold/20 mb-3.5">
-                <div>
-                  <span class="text-[10px] uppercase tracking-wider text-charcoal block">Precio</span>
-                  <span class="font-serif text-xl font-bold text-obsidian">${service.priceLabel}</span>
-                </div>
-                <div class="text-right">
-                  <span class="text-[10px] uppercase tracking-wider text-charcoal block">Abono 50%</span>
-                  <span class="text-xs font-bold text-gold-dark">${service.depositLabel}</span>
-                </div>
+            <div class="pt-3 border-t border-gold/20">
+              <div class="flex items-baseline justify-between mb-3">
+                <span class="text-[11px] text-charcoal">Precio</span>
+                <span class="font-serif text-xl font-bold text-obsidian">${service.priceLabel}</span>
               </div>
               ${actionBtn}
             </div>
@@ -1188,12 +1083,44 @@ with check (true);</pre>
       }).join('');
     }
 
-    function populateServiceSelect() {
+    function populateServiceSelect(dateStr) {
       const select = document.getElementById('service-select');
+      const noteEl = document.getElementById('holiday-service-note');
       if (!select) return;
+
+      const currentVal = select.value;
+      const cfg = getScheduleConfig(dateStr || document.getElementById('booking-date')?.value || '');
+      const isHoliday = cfg.holidayPrice !== null;
+
+      if (noteEl) {
+        if (isHoliday) {
+          noteEl.textContent = `★ Tarifa única festiva activa: $${cfg.holidayPrice.toFixed(2)} (servicios en local).`;
+          noteEl.classList.remove('hidden');
+        } else {
+          noteEl.classList.add('hidden');
+        }
+      }
+
       select.innerHTML = SERVICES.filter(s => !s.quoteOnly)
-        .map(s => `<option value="${s.id}">${s.name} — $${s.price.toFixed(2)}</option>`)
+        .map(s => {
+          const isDomicilio = s.id === 'domicilio' || s.id === 'domicilio-gold';
+          const effectivePrice = (isHoliday && !isDomicilio) ? cfg.holidayPrice : s.price;
+          const tag = (isHoliday && !isDomicilio) ? ' (Tarifa Festiva)' : '';
+          return `<option value="${s.id}">${s.name}${tag} — $${effectivePrice.toFixed(2)}</option>`;
+        })
         .join('');
+
+      if (currentVal && [...select.options].some(o => o.value === currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function getEffectiveServicePrice(service, cfg) {
+      const isDomicilio = service.id === 'domicilio' || service.id === 'domicilio-gold';
+      if (cfg.holidayPrice !== null && !isDomicilio) {
+        return { price: cfg.holidayPrice, isHolidayApplied: true };
+      }
+      return { price: service.price, isHolidayApplied: false };
     }
 
     function chooseService(serviceId) {
@@ -1208,8 +1135,11 @@ with check (true);</pre>
     function selectHolidayDate(dateStr) {
       const dateInput = document.getElementById('booking-date');
       if (dateInput) {
-        dateInput.value = dateStr;
+        const currentYear = new Date().getFullYear();
+        const normalizedDate = dateStr.replace(/^\d{4}/, String(currentYear));
+        dateInput.value = normalizedDate;
         selectedSlot = null;
+        populateServiceSelect(normalizedDate);
         renderTimeSlots();
         updateSummary();
       }
@@ -1298,17 +1228,16 @@ with check (true);</pre>
       const dateStr = dateInput ? dateInput.value : '';
       const cfg = getScheduleConfig(dateStr);
 
-      const isHoliday = cfg.holidayPrice !== null;
-      const basePrice = isHoliday ? cfg.holidayPrice : service.price;
+      const { price: basePrice, isHolidayApplied } = getEffectiveServicePrice(service, cfg);
       const extraFee = selectedSlot ? selectedSlot.extraFee : 0;
       const total = basePrice + extraFee;
       const deposit = total / 2;
 
       const holidayBadge = document.getElementById('holiday-badge');
-      if (holidayBadge) holidayBadge.classList.toggle('hidden', !isHoliday);
+      if (holidayBadge) holidayBadge.classList.toggle('hidden', !isHolidayApplied);
 
-      document.getElementById('summary-service').textContent = isHoliday
-        ? `${service.name} (Tarifa Festiva)`
+      document.getElementById('summary-service').textContent = isHolidayApplied
+        ? `${service.name} (Tarifa Festiva $${basePrice.toFixed(2)})`
         : service.name;
 
       document.getElementById('summary-datetime').textContent = dateStr
@@ -1391,7 +1320,7 @@ with check (true);</pre>
       sessionStorage.removeItem('goldenbarber_unlocked');
       closeBarberPanel();
       openBarberAccess();
-      if (input) input.placeholder = `Actual: {current}`;
+      if (input) input.placeholder = `Actual: ${current}`;
     }
 
     function clearBarberDateFilter() {
@@ -1522,8 +1451,10 @@ with check (true);</pre>
       if (dateInput) {
         dateInput.min = todayStr;
         dateInput.value = todayStr;
+        populateServiceSelect(todayStr);
         dateInput.addEventListener('change', () => {
           selectedSlot = null;
+          populateServiceSelect(dateInput.value);
           renderTimeSlots();
         });
       }
@@ -1604,8 +1535,7 @@ with check (true);</pre>
           const notes = document.getElementById('client-notes').value.trim();
           const service = SERVICES.find(s => s.id === serviceSelect.value) || SERVICES[2];
 
-          const isHoliday = cfg.holidayPrice !== null;
-          const basePrice = isHoliday ? cfg.holidayPrice : service.price;
+          const { price: basePrice, isHolidayApplied } = getEffectiveServicePrice(service, cfg);
           const total = basePrice + selectedSlot.extraFee;
           const deposit = total / 2;
 
@@ -1613,7 +1543,7 @@ with check (true);</pre>
             id: 'GB-' + Date.now(),
             name,
             phone,
-            service: service.name,
+            service: isHolidayApplied ? `${service.name} (Tarifa Festiva $${basePrice.toFixed(2)})` : service.name,
             date: dateStr,
             time: selectedSlot.label,
             extraFee: selectedSlot.extraFee,
@@ -1655,7 +1585,7 @@ with check (true);</pre>
             `Hola *GoldenBarber*, deseo confirmar mi cita:`,
             `• *Cliente:* ${name}`,
             `• *Teléfono:* ${phone}`,
-            `• *Servicio:* ${service.name}${isHoliday ? ' (Tarifa Festiva)' : ''}`,
+            `• *Servicio:* ${service.name}${isHolidayApplied ? ` (Tarifa Festiva $${basePrice.toFixed(2)})` : ''}`,
             `• *Fecha:* ${dateStr}`,
             `• *Hora:* ${selectedSlot.label}${selectedSlot.extraFee > 0 ? ` (+$${selectedSlot.extraFee.toFixed(2)} hora extra)` : ''}`,
             `• *Total:* $${total.toFixed(2)}`,

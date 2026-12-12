@@ -570,9 +570,9 @@
           <h3 class="font-serif text-base font-bold text-obsidian mb-3">Horarios y Política</h3>
           <ul class="text-xs text-charcoal space-y-1.5">
             <li><strong class="text-obsidian">Lunes:</strong> Cerrado</li>
-            <li><strong class="text-obsidian">Martes:</strong> 8:00 AM – 8:00 PM · <strong class="text-obsidian">Miércoles:</strong> 10:00 AM – 8:00 PM</li>
-            <li><strong class="text-obsidian">Jueves:</strong> 10:00 AM – 9:00 PM · <strong class="text-obsidian">Viernes:</strong> 10:00 AM – 10:00 PM</li>
-            <li><strong class="text-obsidian">Sábado:</strong> 8:00 AM – 9:00 PM · <strong class="text-obsidian">Domingo:</strong> 11:00 AM – 5:00 PM</li>
+            <li><strong class="text-obsidian">Martes:</strong> 8:00 AM – 9:30 PM · <strong class="text-obsidian">Miércoles:</strong> 10:00 AM – 9:30 PM</li>
+            <li><strong class="text-obsidian">Jueves:</strong> 10:00 AM – 9:30 PM · <strong class="text-obsidian">Viernes:</strong> 10:00 AM – 10:00 PM</li>
+            <li><strong class="text-obsidian">Sábado:</strong> 8:00 AM – 9:30 PM · <strong class="text-obsidian">Domingo:</strong> 11:00 AM – 5:00 PM</li>
             <li><strong class="text-obsidian">Diciembre Especial:</strong> 20–21 (8AM–8PM), 22–23 (5AM–8PM), 24 (4AM–9PM)</li>
             <li class="text-red-600 font-semibold">• Almuerzo diario bloqueado de 12:00 PM a 1:00 PM.</li>
             <li class="text-gold-dark font-semibold">• Turnos después de la hora de cierre tienen recargo de +$5.00 por cada hora adicional.</li>
@@ -999,15 +999,15 @@ with check (true);</pre>
         case 1:
           return { closed: true, openMin: 0, closeMin: 0, step: 45, holidayPrice: null, label: 'Lunes: Cerrado' };
         case 2:
-          return { closed: false, openMin: 8 * 60, closeMin: 20 * 60, step: 45, holidayPrice: null, label: 'Martes: 8:00 AM – 8:00 PM' };
+          return { closed: false, openMin: 8 * 60, closeMin: 21 * 30, step: 45, holidayPrice: null, label: 'Martes: 8:00 AM – 9:30 PM' };
         case 3:
-          return { closed: false, openMin: 10 * 60, closeMin: 20 * 60, step: 45, holidayPrice: null, label: 'Miércoles: 10:00 AM – 8:00 PM' };
+          return { closed: false, openMin: 10 * 60, closeMin: 21 * 30, step: 45, holidayPrice: null, label: 'Miércoles: 10:00 AM – 9:30 PM' };
         case 4:
-          return { closed: false, openMin: 10 * 60, closeMin: 21 * 60, step: 45, holidayPrice: null, label: 'Jueves: 10:00 AM – 9:00 PM' };
+          return { closed: false, openMin: 10 * 60, closeMin: 21 * 30, step: 45, holidayPrice: null, label: 'Jueves: 10:00 AM – 9:30 PM' };
         case 5:
           return { closed: false, openMin: 10 * 60, closeMin: 22 * 60, step: 45, holidayPrice: null, label: 'Viernes: 10:00 AM – 10:00 PM' };
         case 6:
-          return { closed: false, openMin: 8 * 60, closeMin: 21 * 60, step: 45, holidayPrice: null, label: 'Sábado: 8:00 AM – 9:00 PM' };
+          return { closed: false, openMin: 8 * 60, closeMin: 21 * 30, step: 45, holidayPrice: null, label: 'Sábado: 8:00 AM – 9:30 PM' };
         case 0:
         default:
           return { closed: false, openMin: 11 * 60, closeMin: 17 * 60, step: 45, holidayPrice: null, label: 'Domingo: 11:00 AM – 5:00 PM' };

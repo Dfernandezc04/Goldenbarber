@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="GoldenBarber" />
   <link rel="icon" type="image/png" href="LOGO%20GOLDENBARBER%20.PNG" />
   <link rel="apple-touch-icon" href="LOGO%20GOLDENBARBER%20.PNG" />
-  <title>GoldenBarber | Barbería de Autor & Sistema de Citas</title>
+  <title>GoldenBarber</title>
 
   <!-- Google Fonts: Playfair Display & Montserrat -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -156,7 +156,7 @@
             </div>
             <div>
               <p class="font-serif text-xl sm:text-2xl font-bold text-obsidian">100%</p>
-              <p class="text-xs text-charcoal mt-0.5">Puntualidad garantizada</p>
+              <p class="text-xs text-charcoal mt-0.5">Exclusividad garantizada</p>
             </div>
             <div>
               <p class="font-serif text-xl sm:text-2xl font-bold text-gold-dark">Yappy</p>
@@ -570,9 +570,9 @@
           <h3 class="font-serif text-base font-bold text-obsidian mb-3">Horarios y Política</h3>
           <ul class="text-xs text-charcoal space-y-1.5">
             <li><strong class="text-obsidian">Lunes:</strong> Cerrado</li>
-            <li><strong class="text-obsidian">Martes:</strong> 8:00 AM – 8:00 PM · <strong class="text-obsidian">Miércoles:</strong> 10:00 AM – 8:00 PM</li>
-            <li><strong class="text-obsidian">Jueves:</strong> 10:00 AM – 9:00 PM · <strong class="text-obsidian">Viernes:</strong> 10:00 AM – 10:00 PM</li>
-            <li><strong class="text-obsidian">Sábado:</strong> 8:00 AM – 9:00 PM · <strong class="text-obsidian">Domingo:</strong> 11:00 AM – 5:00 PM</li>
+            <li><strong class="text-obsidian">Martes:</strong> 8:00 AM – 9:30 PM · <strong class="text-obsidian">Miércoles:</strong> 10:00 AM – 9:30 PM</li>
+            <li><strong class="text-obsidian">Jueves:</strong> 10:00 AM – 9:30 PM · <strong class="text-obsidian">Viernes:</strong> 10:00 AM – 10:00 PM</li>
+            <li><strong class="text-obsidian">Sábado:</strong> 8:00 AM – 9:30 PM · <strong class="text-obsidian">Domingo:</strong> 11:00 AM – 5:00 PM</li>
             <li><strong class="text-obsidian">Diciembre Especial:</strong> 20–21 (8AM–8PM), 22–23 (5AM–8PM), 24 (4AM–9PM)</li>
             <li class="text-red-600 font-semibold">• Almuerzo diario bloqueado de 12:00 PM a 1:00 PM.</li>
             <li class="text-gold-dark font-semibold">• Turnos después de la hora de cierre tienen recargo de +$5.00 por cada hora adicional.</li>
@@ -628,7 +628,7 @@
         </div>
         <h3 class="font-serif text-xl font-bold text-obsidian">Acceso del Barbero</h3>
         <p class="text-xs text-charcoal mt-1">Ingresa tu PIN para gestionar las citas, confirmar abonos Yappy y liberar horarios.</p>
-        <p class="text-[11px] text-gold-dark font-semibold mt-1">PIN inicial: <span class="font-mono">1234</span></p>
+        <p class="text-[11px] text-gold-dark font-semibold mt-1"><span class="font-mono"></span></p>
       </div>
 
       <form id="barber-pin-form" class="space-y-3.5">
@@ -979,19 +979,19 @@ with check (true);</pre>
 
       if (month === 12) {
         if (day === 20 || day === 21) {
-          return { closed: false, openMin: 8 * 60, closeMin: 20 * 60, step: 45, holidayPrice: 15.00, label: 'Especial Dic: 8:00 AM – 8:00 PM' };
+          return { closed: false, openMin: 8 * 60, closeMin: 23* 60, step: 45, holidayPrice: 15.00, label: 'Especial Dic: 8:00 AM – 9:00 PM' };
         }
         if (day === 22 || day === 23) {
-          return { closed: false, openMin: 5 * 60, closeMin: 20 * 60, step: 45, holidayPrice: 15.00, label: 'Especial Dic: 5:00 AM – 8:00 PM' };
+          return { closed: false, openMin: 5 * 60, closeMin: 23* 60, step: 45, holidayPrice: 15.00, label: 'Especial Dic: 5:00 AM – 9:00 PM' };
         }
         if (day === 24) {
           return { closed: false, openMin: 4 * 60, closeMin: 21 * 60, step: 60, holidayPrice: 17.00, label: 'Navidad: 4:00 AM – 9:00 PM (1h)' };
         }
         if (day >= 28 && day <= 30) {
-          return { closed: false, openMin: 8 * 60, closeMin: 20 * 60, step: 45, holidayPrice: 15.00, label: 'Especial Dic: 8:00 AM – 8:00 PM' };
+          return { closed: false, openMin: 8 * 60, closeMin: 23 * 60, step: 45, holidayPrice: 15.00, label: 'Especial Dic: 8:00 AM – 9:00 PM' };
         }
         if (day === 31) {
-          return { closed: false, openMin: 6 * 60, closeMin: 21 * 60, step: 60, holidayPrice: 17.00, label: 'Año Nuevo: 6:00 AM – 9:00 PM (1h)' };
+          return { closed: false, openMin: 6 * 60, closeMin: 23 * 60, step: 60, holidayPrice: 17.00, label: 'Año Nuevo: 6:00 AM – 9:00 PM (1h)' };
         }
       }
 
@@ -999,15 +999,15 @@ with check (true);</pre>
         case 1:
           return { closed: true, openMin: 0, closeMin: 0, step: 45, holidayPrice: null, label: 'Lunes: Cerrado' };
         case 2:
-          return { closed: false, openMin: 8 * 60, closeMin: 20 * 60, step: 45, holidayPrice: null, label: 'Martes: 8:00 AM – 8:00 PM' };
+          return { closed: false, openMin: 8 * 60, closeMin: 21 * 60, step: 45, holidayPrice: null, label: 'Martes: 8:00 AM – 9:30 PM' };
         case 3:
-          return { closed: false, openMin: 10 * 60, closeMin: 20 * 60, step: 45, holidayPrice: null, label: 'Miércoles: 10:00 AM – 8:00 PM' };
+          return { closed: false, openMin: 10 * 60, closeMin: 21 * 60, step: 45, holidayPrice: null, label: 'Miércoles: 10:00 AM – 9:30 PM' };
         case 4:
-          return { closed: false, openMin: 10 * 60, closeMin: 21 * 60, step: 45, holidayPrice: null, label: 'Jueves: 10:00 AM – 9:00 PM' };
+          return { closed: false, openMin: 10 * 60, closeMin: 21 * 60, step: 45, holidayPrice: null, label: 'Jueves: 10:00 AM – 9:30 PM' };
         case 5:
           return { closed: false, openMin: 10 * 60, closeMin: 22 * 60, step: 45, holidayPrice: null, label: 'Viernes: 10:00 AM – 10:00 PM' };
         case 6:
-          return { closed: false, openMin: 8 * 60, closeMin: 21 * 60, step: 45, holidayPrice: null, label: 'Sábado: 8:00 AM – 9:00 PM' };
+          return { closed: false, openMin: 8 * 60, closeMin: 21 * 60, step: 45, holidayPrice: null, label: 'Sábado: 8:00 AM – 9:30 PM' };
         case 0:
         default:
           return { closed: false, openMin: 11 * 60, closeMin: 17 * 60, step: 45, holidayPrice: null, label: 'Domingo: 11:00 AM – 5:00 PM' };
@@ -1273,7 +1273,7 @@ with check (true);</pre>
     }
 
     function getBarberPin() {
-      return localStorage.getItem('goldenbarber_pin') || '1234';
+      return localStorage.getItem('goldenbarber_pin') || '0009';
     }
 
     function openBarberAccess() {

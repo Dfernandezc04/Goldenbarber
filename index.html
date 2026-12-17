@@ -985,10 +985,10 @@ with check (true);</pre>
           return { closed: false, openMin: 5 * 60, closeMin: 23* 60, step: 45, holidayPrice: 15.00, label: 'Especial Dic: 5:00 AM – 9:00 PM' };
         }
         if (day === 24) {
-          return { closed: true, openMin: 4 * 60, closeMin: 21 * 60, step: 60, holidayPrice: 17.00, label: 'Navidad: 4:00 AM – 9:00 PM (1h)' };
+          return { closed: false, openMin: 4 * 60, closeMin: 21 * 60, step: 60, holidayPrice: 17.00, label: 'Navidad: 4:00 AM – 9:00 PM (1h)' };
         }
         if (day >= 25 && day <= 27) {
-          return { closed: false, openMin: 0, closeMin: 0, step: 45, holidayPrice: null, label: 'Cerrado. Felices Fiestas' };
+          return { closed: true, openMin: 0, closeMin: 0, step: 45, holidayPrice: null, label: 'Cerrado. Felices Fiestas' };
           
         }
         if (day >= 28 && day <= 30) {

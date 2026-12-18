@@ -978,7 +978,10 @@ with check (true);</pre>
       const dow = dateObj.getDay();
 
       if (month === 12) {
-        if (day === 20 || day === 21) {
+        if (day === 20) {
+          return { closed: true, openMin:  0, closeMin: 0, step: 45, holidayPrice: null, label: 'Cerrado' };
+        }
+        if (day === 21) {
           return { closed: false, openMin: 8 * 60, closeMin: 23* 60, step: 45, holidayPrice: 15.00, label: 'Especial Dic: 8:00 AM – 9:00 PM' };
         }
         if (day === 22 || day === 23) {

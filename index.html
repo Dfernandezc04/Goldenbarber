@@ -1474,17 +1474,30 @@ with check (true);</pre>
 
       await syncAllBookings();
       renderTimeSlots();
-
-      // Refresco automático cada 15 segundos para evitar citas duplicadas a la misma hora
+      
+// Refresco automático controlado (cada 5 min) solo si la pestaña está visible
       setInterval(async () => {
+        if (document.visibilityState !== 'visible') return;
         await syncAllBookings();
         renderTimeSlots();
         const panel = document.getElementById('barber-panel-section');
         if (panel && !panel.classList.contains('hidden')) {
           renderBarberBookings();
         }
-      }, 15000);
+      }, 300000); // 300000 ms = 5 minutos
 
+      // Opcional recomendado: refrescar al volver a abrir la pestaña
+      document.addEventListener('visibilitychange', async () => {
+        if (document.visibilityState === 'visible') {
+          await syncAllBookings();
+          renderTimeSlots();
+          const panel = document.getElementById('barber-panel-section');
+          if (panel && !panel.classList.contains('hidden')) {
+            renderBarberBookings();
+          }
+        }
+      });
+      
       const sbConfigForm = document.getElementById('supabase-config-form');
       if (sbConfigForm) {
         sbConfigForm.addEventListener('submit', async (e) => {

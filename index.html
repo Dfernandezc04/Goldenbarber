@@ -66,6 +66,7 @@
       transform: translateY(-1px);
     }
   </style>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body class="bg-white text-obsidian antialiased selection:bg-gold/25 selection:text-obsidian">
 
@@ -482,7 +483,8 @@
                 class="w-full px-4 py-3 rounded-xl border border-gold/35 bg-white/85 focus:bg-white focus:border-gold focus:outline-none text-sm text-obsidian"
               ></textarea>
             </div>
-
+            
+            <div id="turnstile-container" class="cf-turnstile" data-sitekey="0x4AAAAAAG-RqD2cRYtNMGz8" data-theme="dark"></div>
             <button type="submit" id="submit-booking-btn" class="w-full gold-btn text-white font-bold text-xs sm:text-sm uppercase tracking-wider py-4 rounded-xl shadow-gold-sm">
               Confirmar Reserva y Abrir WhatsApp
             </button>

@@ -1610,27 +1610,42 @@ with check (true);</pre>
 
          let cloudSaved = false;
 let cloudErrorMsg = '';
-if (supabaseClient) {
-  try {
-    const { error } = await supabaseClient.rpc('crear_cita_cliente', {
-      p_id: bookingRecord.id,
-      p_name: bookingRecord.name,
-      p_phone: bookingRecord.phone,
-      p_service: bookingRecord.service,
-      p_date: bookingRecord.date,
-      p_time: bookingRecord.time,
-      p_extra_fee: Number(bookingRecord.extraFee) || 0,
-      p_notes: bookingRecord.notes || ''
+
+try {
+  const turnstileToken = window.turnstile?.getResponse?.() || '';
+
+  if (!turnstileToken) {
+    cloudErrorMsg = 'Completa la verificación anti-bot antes de confirmar.';
+  } else {
+    const resp = await fetch('/api/reservar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        turnstileToken,
+        booking: {
+          id: bookingRecord.id,
+          name: bookingRecord.name,
+          phone: bookingRecord.phone,
+          service: bookingRecord.service,
+          date: bookingRecord.date,
+          time: bookingRecord.time,
+          extraFee: bookingRecord.extraFee,
+          notes: bookingRecord.notes
+        }
+      })
     });
 
-    if (error) {
-      cloudErrorMsg = error.message || JSON.stringify(error);
+    const result = await resp.json();
+    if (!resp.ok || !result.ok) {
+      cloudErrorMsg = result.error || 'No se pudo guardar en la nube';
     } else {
       cloudSaved = true;
     }
-  } catch (err) {
-    cloudErrorMsg = err.message || 'Error de red';
+
+    window.turnstile?.reset?.();
   }
+} catch (err) {
+  cloudErrorMsg = err.message || 'Error de red';
 }
 
           const messageLines = [

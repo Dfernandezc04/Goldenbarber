@@ -1606,31 +1606,39 @@ with check (true);</pre>
           cachedBookings.push(bookingRecord);
           localStorage.setItem('goldenbarber_bookings', JSON.stringify(cachedBookings));
 
-          let cloudSaved = false;
-          let cloudErrorMsg = '';
-          if (supabaseClient) {
-            try {
-              const { error } = await supabaseClient.from('bookings').insert([{
-                id: bookingRecord.id,
-                name: bookingRecord.name,
-                phone: bookingRecord.phone,
-                service: bookingRecord.service,
-                date: bookingRecord.date,
-                time: bookingRecord.time,
-                extra_fee: bookingRecord.extraFee,
-                notes: bookingRecord.notes,
-                status: bookingRecord.status,
-                created_at: bookingRecord.createdAt
-              }]);
-              if (error) {
-                cloudErrorMsg = error.message || JSON.stringify(error);
-              } else {
-                cloudSaved = true;
-              }
-            } catch (err) {
-              cloudErrorMsg = err.message || 'Error de red';
-            }
-          }
+         let cloudSaved = false;
+let cloudErrorMsg = '';
+if (supabaseClient) {
+  try {
+    const pinInput = document.getElementById('barber-pin');
+    const pin = (pinInput?.value || '').trim() || prompt('PIN del barbero:');
+
+    if (!pin) {
+      cloudErrorMsg = 'PIN requerido para guardar la cita';
+    } else {
+      const { error } = await supabaseClient.rpc('crear_cita_barbero', {
+        p_pin: pin,
+        p_id: bookingRecord.id,
+        p_name: bookingRecord.name,
+        p_phone: bookingRecord.phone,
+        p_service: bookingRecord.service,
+        p_date: bookingRecord.date,
+        p_time: bookingRecord.time,
+        p_extra_fee: Number(bookingRecord.extraFee) || 0,
+        p_notes: bookingRecord.notes || ''
+      });
+
+      if (error) {
+        cloudErrorMsg = error.message || JSON.stringify(error);
+      } else {
+        cloudSaved = true;
+        if (pinInput) pinInput.value = '';
+      }
+    }
+  } catch (err) {
+    cloudErrorMsg = err.message || 'Error de red';
+  }
+}
 
           const messageLines = [
             `Hola *GoldenBarber*, deseo confirmar mi cita:`,

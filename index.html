@@ -1610,30 +1610,21 @@ with check (true);</pre>
 let cloudErrorMsg = '';
 if (supabaseClient) {
   try {
-    const pinInput = document.getElementById('barber-pin');
-    const pin = (pinInput?.value || '').trim() || prompt('PIN del barbero:');
+    const { error } = await supabaseClient.rpc('crear_cita_cliente', {
+      p_id: bookingRecord.id,
+      p_name: bookingRecord.name,
+      p_phone: bookingRecord.phone,
+      p_service: bookingRecord.service,
+      p_date: bookingRecord.date,
+      p_time: bookingRecord.time,
+      p_extra_fee: Number(bookingRecord.extraFee) || 0,
+      p_notes: bookingRecord.notes || ''
+    });
 
-    if (!pin) {
-      cloudErrorMsg = 'PIN requerido para guardar la cita';
+    if (error) {
+      cloudErrorMsg = error.message || JSON.stringify(error);
     } else {
-      const { error } = await supabaseClient.rpc('crear_cita_barbero', {
-        p_pin: pin,
-        p_id: bookingRecord.id,
-        p_name: bookingRecord.name,
-        p_phone: bookingRecord.phone,
-        p_service: bookingRecord.service,
-        p_date: bookingRecord.date,
-        p_time: bookingRecord.time,
-        p_extra_fee: Number(bookingRecord.extraFee) || 0,
-        p_notes: bookingRecord.notes || ''
-      });
-
-      if (error) {
-        cloudErrorMsg = error.message || JSON.stringify(error);
-      } else {
-        cloudSaved = true;
-        if (pinInput) pinInput.value = '';
-      }
+      cloudSaved = true;
     }
   } catch (err) {
     cloudErrorMsg = err.message || 'Error de red';

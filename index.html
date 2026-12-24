@@ -952,44 +952,6 @@ async function syncAllBookings() {
         return cachedBookings;
       }
     }
-    const SERVICES = [
-
-        if (error) {
-          lastSupabaseError = error.message || JSON.stringify(error);
-          if (alertBox) {
-            alertBox.classList.remove('hidden');
-            alertBox.innerHTML = `<strong>⚠️ Falta configurar la tabla en Supabase:</strong> (${lastSupabaseError}). Haz clic en <strong>"🟢 Supabase Activo"</strong> arriba y ejecuta el SQL mostrado en tu panel de Supabase.`;
-          }
-          cachedBookings = localList;
-          return cachedBookings;
-        }
-
-        lastSupabaseError = '';
-        if (alertBox) alertBox.classList.add('hidden');
-
-        if (Array.isArray(data)) {
-          cachedBookings = data.map(row => ({
-            id: row.id,
-            name: row.name,
-            phone: row.phone,
-            service: row.service,
-            date: row.date,
-            time: row.time,
-            extraFee: Number(row.extra_fee ?? row.extraFee ?? 0),
-            notes: row.notes || '',
-            status: row.status || 'pending',
-            createdAt: row.created_at || row.createdAt || new Date().toISOString()
-          }));
-          localStorage.setItem('goldenbarber_bookings', JSON.stringify(cachedBookings));
-          return cachedBookings;
-        }
-      } catch (err) {
-        console.warn('No se pudo leer de Supabase:', err);
-      }
-
-      cachedBookings = localList;
-      return cachedBookings;
-    }
 
     const SERVICES = [
       { id: 'cejas', name: 'Solo Cejas', badge: 'PERFILADO', description: 'Definición, limpieza y simetría precisa con navaja para resaltar tu mirada.', price: 3.50, priceLabel: '$3.50', depositLabel: '$1.75 Yappy', quoteOnly: false },

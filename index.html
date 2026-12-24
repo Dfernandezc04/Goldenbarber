@@ -952,6 +952,7 @@ async function syncAllBookings() {
         return cachedBookings;
       }
     }
+    const SERVICES = [
 
         if (error) {
           lastSupabaseError = error.message || JSON.stringify(error);

@@ -903,7 +903,7 @@ with check (true);</pre>
       if (modal) modal.classList.add('hidden');
     }
 
-    async function syncAllBookings() {
+async function syncAllBookings() {
       const localList = JSON.parse(localStorage.getItem('goldenbarber_bookings') || '[]');
       const alertBox = document.getElementById('barber-sync-alert');
       const panelOpen = !document.getElementById('barber-panel-section')?.classList.contains('hidden');
@@ -952,15 +952,6 @@ with check (true);</pre>
         return cachedBookings;
       }
     }
-
-      } catch (err) {
-        console.warn('No se pudo leer /api/horarios:', err);
-        cachedBookings = localList;
-        return cachedBookings;
-      }
-    }
-
-    const SERVICES = [
 
         if (error) {
           lastSupabaseError = error.message || JSON.stringify(error);

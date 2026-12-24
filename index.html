@@ -906,11 +906,52 @@ with check (true);</pre>
     async function syncAllBookings() {
       const localList = JSON.parse(localStorage.getItem('goldenbarber_bookings') || '[]');
       const alertBox = document.getElementById('barber-sync-alert');
+      const panelOpen = !document.getElementById('barber-panel-section')?.classList.contains('hidden');
+      const pin = sessionStorage.getItem('goldenbarber_unlocked') === '1' ? getBarberPin() : '';
 
-      if (!supabaseClient) {
+      try {
+        const url = panelOpen && pin ? '/api/horarios?admin=1' : '/api/horarios';
+        const headers = panelOpen && pin ? { 'x-barber-pin': pin } : {};
+        const resp = await fetch(url, { headers });
+        const result = await resp.json();
+
+        if (!resp.ok) {
+          lastSupabaseError = result.error || 'Error consultando /api/horarios';
+          if (alertBox && panelOpen) {
+            alertBox.classList.remove('hidden');
+            alertBox.innerHTML = `<strong>⚠️ Error al sincronizar:</strong> ${lastSupabaseError}`;
+          }
+          cachedBookings = localList;
+          return cachedBookings;
+        }
+
+        lastSupabaseError = '';
+        if (alertBox) alertBox.classList.add('hidden');
+
+        const rows = Array.isArray(result.bookings) ? result.bookings : [];
+        cachedBookings = rows.map(row => ({
+          id: row.id || '',
+          name: row.name || 'Reservado',
+          phone: row.phone || '',
+          service: row.service || '',
+          date: row.date,
+          time: row.time,
+          extraFee: Number(row.extra_fee ?? row.extraFee ?? 0),
+          notes: row.notes || '',
+          status: row.status || 'pending',
+          createdAt: row.created_at || row.createdAt || ''
+        }));
+
+        if (result.isAdmin) {
+          localStorage.setItem('goldenbarber_bookings', JSON.stringify(cachedBookings));
+        }
+        return cachedBookings;
+      } catch (err) {
+        console.warn('No se pudo leer /api/horarios:', err);
         cachedBookings = localList;
         return cachedBookings;
       }
+    }
 
       try {
         const { data, error } = await supabaseClient

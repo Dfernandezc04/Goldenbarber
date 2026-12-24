@@ -953,11 +953,14 @@ with check (true);</pre>
       }
     }
 
-      try {
-        const { data, error } = await supabaseClient
-          .from('bookings')
-          .select('*')
-          .order('created_at', { ascending: true });
+      } catch (err) {
+        console.warn('No se pudo leer /api/horarios:', err);
+        cachedBookings = localList;
+        return cachedBookings;
+      }
+    }
+
+    const SERVICES = [
 
         if (error) {
           lastSupabaseError = error.message || JSON.stringify(error);

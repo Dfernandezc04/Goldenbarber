@@ -5,7 +5,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.pathname === '/api/debug-env' && request.method === 'GET') {
+    if (url.pathname === '' && request.method === 'GET') {
       return new Response(JSON.stringify({
         hasUrl: Boolean(env?.SUPABASE_URL),
         urlPreview: String(env?.SUPABASE_URL || '').slice(0, 35),

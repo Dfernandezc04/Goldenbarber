@@ -990,7 +990,7 @@ async function syncAllBookings() {
         if (day === 24) {
           return { closed: false, openMin: 4 * 60, closeMin: 21 * 60, step: 60, holidayPrice: 17.00, label: 'Navidad: 4:00 AM – 9:00 PM (1h)' };
         }
-        if (day >= 25 && day <= 27) {
+        if (day >= 25 && day <= 28) {
           return { closed: true, openMin: 0, closeMin: 0, step: 45, holidayPrice: null, label: 'Cerrado. Felices Fiestas' };
           
         }

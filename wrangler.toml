@@ -2,6 +2,9 @@ name = "goldenbarber"
 main = "worker.js"
 compatibility_date = "2026-01-01"
 
+[vars]
+SUPABASE_URL = "https://whvzzcxzgxqawnjupuwq.supabase.co/rest/v1/"
+
 [assets]
 directory = "."
 binding = "ASSETS"
